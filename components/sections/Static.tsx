@@ -1,0 +1,117 @@
+import Pic from '@/components/Pic'
+import { amenities, faqs } from '@/lib/content'
+import { site } from '@/lib/site'
+
+export function Project() {
+  return (
+    <section id="project" className="project wrap">
+      <h2 data-lines className="statement">Offices, high-street retail and terrace dining, gathered in a single tower on the Sabarmati Riverfront.</h2>
+      <div className="project-body">
+        <p data-reveal>The Opportunity Pier is a Grade A commercial development for businesses that need room: individual offices, corporate floors that stay on one level, shops along the street and restaurants at the top.</p>
+        <dl className="measure">
+          <div><dt>Saleable area</dt><dd><span data-counter="11.75" data-suffix=" lakh sq ft">11.75 lakh sq ft</span></dd></div>
+          <div><dt>Floor plate, saleable</dt><dd>About <span data-counter="90000" data-int="true" data-suffix=" sq ft">90,000 sq ft</span></dd></div>
+          <div><dt>Height</dt><dd><span data-counter="66.13" data-suffix=" m">66.13 m</span>, ground plus 17 floors</dd></div>
+          <div><dt>Below ground</dt><dd>Four basements</dd></div>
+        </dl>
+      </div>
+    </section>
+  )
+}
+
+export function River() {
+  return (
+    <section className="river" aria-labelledby="river-h">
+      <figure data-open className="river-img">
+        <Pic name="boardroom" w={1672} h={941} alt="Concept boardroom with floor-to-ceiling glazing looking across a wide river to the city" />
+        <figcaption>Concept interior. View shown for illustration.</figcaption>
+      </figure>
+      <div className="wrap river-copy">
+        <h2 id="river-h" data-lines>The river is on every floor.</h2>
+        <div>
+          <p data-reveal>The building stands directly on the waterfront, and every level overlooks the Sabarmati, up to the restaurants on the 17th floor.</p>
+          <p data-reveal>Around it, the riverfront runs for 11.25 km through the city, with landscaped open spaces, sports infrastructure and event venues that draw visitors through the year.</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Amenities() {
+  return (
+    <section id="amenities" className="amenities light">
+      <div className="wrap">
+        <h2 data-lines>Built to run a full working day.</h2>
+        <div className="spec">
+          {amenities.map((g) => (
+            <section key={g.title} data-reveal>
+              <h3>{g.title}</h3>
+              <dl>{g.rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            </section>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Developers() {
+  return (
+    <section id="developers" className="developers light">
+      <div className="wrap">
+        <h2 data-lines>Two developers, one address.</h2>
+        <div className="dev-pair">
+          <article data-reveal>
+            <h3>Suncity Projects</h3>
+            <p>More than 30 years of townships, luxury residences, shopping malls and office complexes. The portfolio covers 54+ projects in 17 cities, with over 30 million sq ft delivered.</p>
+            <p className="dev-work"><strong>Commercial work</strong> Horizon Tower, Jaipur. Suncity Business Tower, Gurugram. CrossRiver Mall and Vasant Square Mall, Delhi.</p>
+          </article>
+          <article data-reveal>
+            <h3>E-City Ventures</h3>
+            <p>Established in 1999 and based in Mumbai, E-City developed the Fun Republic malls and has built relationships with 400+ retail, food and lifestyle operators.</p>
+            <p className="dev-work"><strong>Selected work</strong> Fun Republic in Mumbai, Lucknow and Coimbatore. The Bungalows, Ahmedabad.</p>
+          </article>
+        </div>
+        <dl className="team">
+          <div data-reveal><dt>Architect</dt><dd>Blocher Partners</dd></div>
+          <div data-reveal><dt>Structure</dt><dd>Ducon Consultants</dd></div>
+          <div data-reveal><dt>MEPF</dt><dd>Aashir Engineering</dd></div>
+        </dl>
+      </div>
+    </section>
+  )
+}
+
+export function Faq() {
+  return (
+    <section id="faq" className="faq light">
+      <div className="wrap faq-grid">
+        <h2 data-lines>Before you visit.</h2>
+        <div>{faqs.map(([q, a]) => <details key={q} name="faq"><summary>{q}</summary><p>{a}</p></details>)}</div>
+      </div>
+    </section>
+  )
+}
+
+export function Footer() {
+  return (
+    <footer className="footer">
+      <div className="wrap">
+        <div className="footer-top">
+          <img src="/brand/logo-horizontal-gold.svg" width={940} height={176} alt="The Opportunity Pier" loading="lazy" />
+          <p>Sabarmati Riverfront, Ahmedabad<br />Developed by E-City Ventures and Suncity Projects Pvt. Ltd.</p>
+          <nav aria-label="Footer">
+            <a href="#spaces">Spaces</a><a href="#location">Location</a><a href="#faq">Questions</a><a href="#enquire">Enquire Now</a>
+            <a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+            {site.phone && <a href={`tel:${site.phone}`}>{site.phone}</a>}
+            {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+          </nav>
+        </div>
+        <p className="legal">
+          {site.rera && <>RERA registration: {site.rera}. </>}
+          Images are architectural representations and concept interiors, not photographs of completed premises. Views, planting, furniture and signage are illustrative. Areas are saleable area unless stated, and all details are indicative and subject to change and to the final approved documents.
+        </p>
+      </div>
+    </footer>
+  )
+}

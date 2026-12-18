@@ -1,0 +1,13 @@
+/**
+ * Publication details that the supplied documents do not settle.
+ * Each stays hidden on the site until a confirmed value is entered here.
+ */
+export const site = {
+  name: 'The Opportunity Pier',
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:4318',
+  phone: null as string | null,
+  whatsapp: null as string | null,
+  email: null as string | null,
+  rera: null as string | null,
+  instagram: 'https://www.instagram.com/the_opportunitypier',
+}
