@@ -619,6 +619,15 @@ form { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 24px; } .field:h
 }
 .lp-topbar-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--copper); flex-shrink: 0; animation: lp-pulse 2s ease-in-out infinite; }
 .lp-topbar-live { margin-left: auto; color: #5ec97e; font-size: 10px; }
+.lp-close {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 28px; height: 28px; margin: -4px -8px -4px 0;
+  background: transparent; border: 0; color: rgb(195 204 214 / .65);
+  font-size: 24px; line-height: 1; cursor: pointer;
+  transition: color .2s, background .2s;
+}
+.lp-close:hover { color: var(--ivory); background: rgb(255 255 255 / .08); }
+.lp-close:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
 @keyframes lp-pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
 /* Progress bar */

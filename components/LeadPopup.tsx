@@ -236,6 +236,7 @@ export default function LeadPopup() {
         <div className="lp-topbar">
           <span className="lp-topbar-dot" /><span>The Opportunity Pier · Ahmedabad</span>
           <span className="lp-topbar-live">● Available Now</span>
+          <button className="lp-close" type="button" aria-label="Close lead popup" onClick={() => setShow(false)}>×</button>
         </div>
 
         {/* Progress */}
