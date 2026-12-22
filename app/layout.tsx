@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: '/icons/favicon.svg', type: 'image/svg+xml' }, { url: '/icons/favicon-32x32.png', sizes: '32x32' }], apple: '/icons/apple-touch-icon.png' },
   manifest: '/site.webmanifest',
 }
-export const viewport: Viewport = { themeColor: '#041426' }
+export const viewport: Viewport = { themeColor: '#06241f' }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <html lang="en-IN" className={`${serif.variable} ${sans.variable}`}><body>{children}</body></html>

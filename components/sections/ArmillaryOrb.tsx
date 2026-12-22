@@ -18,7 +18,7 @@ function Rings() {
     r3.current.rotation.y = t * 0.11
   })
 
-  const copper = { color: '#c88a3a', metalness: 0.9, roughness: 0.07, emissive: '#7a4f1a' as const, emissiveIntensity: 0.22 }
+  const copper = { color: '#c9a24a', metalness: 0.9, roughness: 0.07, emissive: '#6b5216' as const, emissiveIntensity: 0.22 }
 
   return (
     <group ref={root}>
@@ -43,8 +43,8 @@ export default function ArmillaryOrb({ active = true }: { active?: boolean }) {
     <div className="orb-wrap" aria-hidden="true">
       <Canvas camera={{ position: [0, 0, 8], fov: 34 }} frameloop={active ? 'always' : 'never'} dpr={[1, 1.25]} gl={{ powerPreference: 'low-power' }}>
         <ambientLight intensity={0.35} />
-        <pointLight position={[5, 7, 5]} intensity={5} color="#f1ac64" />
-        <pointLight position={[-4, -3, 3]} intensity={1.4} color="#041426" />
+        <pointLight position={[5, 7, 5]} intensity={5} color="#d9b45f" />
+        <pointLight position={[-4, -3, 3]} intensity={1.4} color="#06241f" />
         <Suspense fallback={null}>
           <Rings />
         </Suspense>

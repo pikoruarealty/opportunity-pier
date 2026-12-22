@@ -16,7 +16,7 @@ export default function InnerHeader() {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="header" style={{ position: 'sticky', background: 'var(--navy)', borderBottom: '1px solid rgb(241 172 100 / .15)' }}>
+    <header className="header" style={{ position: 'sticky', background: 'var(--navy)', borderBottom: '1px solid rgb(217 180 95 / .15)' }}>
       <Link href="/" className="logo">
         <img src="/brand/logo-horizontal-gold.svg" width={940} height={176} alt="The Opportunity Pier — home" />
       </Link>
