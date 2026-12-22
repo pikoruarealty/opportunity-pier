@@ -9,7 +9,9 @@ export type SceneHandle = { progress: number; invalidate: () => void }
 type Frame = { base: Texture; sky: Texture; orb: Texture }
 
 function FixedFrame({ handle, small, onReady }: { handle: RefObject<SceneHandle>; small: boolean; onReady: () => void }) {
-  const { gl, invalidate, size } = useThree()
+  const { gl, invalidate, size, setDpr, viewport } = useThree()
+  const ema = useRef(16)
+  const lastAdj = useRef(0)
   const frames = useRef<Frame[]>([])
   const material = useMemo(() => {
     const value = (v: unknown) => ({ value: v })
@@ -70,7 +72,17 @@ function FixedFrame({ handle, small, onReady }: { handle: RefObject<SceneHandle>
     handle.current.invalidate = invalidate
   }, [handle, invalidate])
 
-  useFrame(() => {
+  useFrame((_, delta) => {
+    // Adaptive resolution: if frames stay slow, render fewer pixels instead of dropping FPS.
+    if (delta > 0 && delta < 0.5) {
+      ema.current = ema.current * 0.9 + delta * 1000 * 0.1
+      const now = performance.now()
+      if (ema.current > 26 && viewport.dpr > 0.7 && now - lastAdj.current > 700) {
+        lastAdj.current = now
+        setDpr(Math.max(0.7, viewport.dpr * 0.8))
+        ema.current = 16
+      }
+    }
     const f = frames.current
     if (!f.length) return
     const u = material.uniforms
@@ -107,7 +119,7 @@ function FixedFrame({ handle, small, onReady }: { handle: RefObject<SceneHandle>
 
 export default function Scene(props: { handle: RefObject<SceneHandle>; small: boolean; onReady: () => void }) {
   return (
-    <Canvas frameloop="demand" dpr={[1, props.small ? 2 : 1.5]} flat linear gl={{ antialias: false, alpha: false, stencil: false, depth: false }} aria-hidden="true" style={{ pointerEvents: 'none', touchAction: 'auto' }}>
+    <Canvas frameloop="demand" dpr={[0.7, props.small ? 1.5 : 1.25]} flat linear gl={{ powerPreference: 'high-performance', antialias: false, alpha: false, stencil: false, depth: false }} aria-hidden="true" style={{ pointerEvents: 'none', touchAction: 'auto' }}>
       <FixedFrame {...props} />
     </Canvas>
   )

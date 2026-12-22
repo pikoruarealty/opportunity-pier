@@ -58,7 +58,7 @@ export default function Spaces() {
         {hasPlan && (
           <div className="viewer-in">
             <div className="viewer-bar"><p>{s.planNote} Indicative layout.</p><button type="button" onClick={() => plan.current?.close()}>Close</button></div>
-            <div className="plan-scroll" tabIndex={0} role="group" aria-label="Floor plan, scroll sideways to see all of it"><img src={`/img/${s.plan}.webp`} width={s.planSize[0]} height={s.planSize[1]} alt={`${s.name} floor plan`} loading="lazy" /></div>
+            <div className="plan-scroll" tabIndex={0} role="group" aria-label="Floor plan, scroll sideways to see all of it"><img src={`/img/${s.plan}.webp`} width={s.planSize[0]} height={s.planSize[1]} alt={`${s.name} floor plan`} loading="lazy" decoding="async" /></div>
           </div>
         )}
       </dialog>

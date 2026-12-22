@@ -23,25 +23,25 @@ function Rings() {
   return (
     <group ref={root}>
       <mesh ref={r1} rotation={[Math.PI / 2.3, 0, 0]}>
-        <torusGeometry args={[2.8, 0.024, 12, 260]} />
+        <torusGeometry args={[2.8, 0.024, 10, 120]} />
         <meshStandardMaterial {...copper} />
       </mesh>
       <mesh ref={r2} rotation={[Math.PI / 5, Math.PI / 4.2, 0]}>
-        <torusGeometry args={[2.1, 0.017, 10, 200]} />
+        <torusGeometry args={[2.1, 0.017, 8, 96]} />
         <meshStandardMaterial {...copper} emissiveIntensity={0.16} />
       </mesh>
       <mesh ref={r3} rotation={[0.2, Math.PI / 6, Math.PI / 3]}>
-        <torusGeometry args={[1.35, 0.013, 8, 150]} />
+        <torusGeometry args={[1.35, 0.013, 8, 72]} />
         <meshStandardMaterial {...copper} emissiveIntensity={0.3} />
       </mesh>
     </group>
   )
 }
 
-export default function ArmillaryOrb() {
+export default function ArmillaryOrb({ active = true }: { active?: boolean }) {
   return (
     <div className="orb-wrap" aria-hidden="true">
-      <Canvas camera={{ position: [0, 0, 8], fov: 34 }} frameloop="always" dpr={[1, 1.5]}>
+      <Canvas camera={{ position: [0, 0, 8], fov: 34 }} frameloop={active ? 'always' : 'never'} dpr={[1, 1.25]} gl={{ powerPreference: 'low-power' }}>
         <ambientLight intensity={0.35} />
         <pointLight position={[5, 7, 5]} intensity={5} color="#f1ac64" />
         <pointLight position={[-4, -3, 3]} intensity={1.4} color="#041426" />

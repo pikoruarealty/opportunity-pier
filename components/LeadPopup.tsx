@@ -229,7 +229,7 @@ export default function LeadPopup() {
   const badgeCls = { Hot: 'hot', Warm: 'warm', Nurture: 'nurture', Exploratory: 'exp' }[lc]
 
   return (
-    <div className="lp-backdrop" role="dialog" aria-modal="true" aria-labelledby="lp-title">
+    <div className="lp-backdrop" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="lp-title">
       <div className="lp-card lp-card-smart">
 
         {/* Top brand bar */}

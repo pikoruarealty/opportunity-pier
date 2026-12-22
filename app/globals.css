@@ -5,7 +5,12 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--navy); scroll-padding-top: var(--head); -webkit-text-size-adjust: 100%; }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: no-preference) { html:not(.lenis) { scroll-behavior: smooth; } }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+.orb-sentinel { position: absolute; inset: 0; pointer-events: none; }
 body { margin: 0; color: var(--ivory); background: var(--navy); font: 400 17px/1.65 var(--sans), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, dl, dd, ol, ul, figure { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
@@ -60,7 +65,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .hero-frame { --s: max(.1svh, calc(100vw / 2272)); position: absolute; max-width: none; top: 0; left: calc(50vw - var(--s) * 1136); width: calc(var(--s) * 2272); height: calc(var(--s) * 1000); }
 @media (max-aspect-ratio: 1672/1000) { .hero-frame { top: auto; bottom: 0; left: 0; width: 100vw; height: 100vw; } }
 @media (max-aspect-ratio: 999/1000) { .hero-frame { bottom: auto; top: calc(78svh - 100vw * 2441 / 1480); height: calc(100vw * 2510 / 1480); } }
-.hero-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity .7s; }
+.hero-canvas { position: absolute; inset: 0; contain: strict; opacity: 0; transition: opacity .7s; }
 .hero-canvas[data-ready] { opacity: 1; }
 .hero-stage::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 108px; background: linear-gradient(rgb(4 20 38 / .72), rgb(4 20 38 / 0)); pointer-events: none; }
 .hero-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 62% at 4% 14%, rgb(4 20 38 / .82), rgb(4 20 38 / .5) 45%, rgb(4 20 38 / 0)); pointer-events: none; }

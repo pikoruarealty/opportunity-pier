@@ -29,7 +29,7 @@ export default function Gallery() {
           ))}
         </ul>
       </div>
-      <dialog ref={box} className="viewer" aria-label="Image gallery" onKeyDown={onKey} onClose={() => setAt(null)}
+      <dialog ref={box} className="viewer" data-lenis-prevent aria-label="Image gallery" onKeyDown={onKey} onClose={() => setAt(null)}
         onTouchStart={(e) => { touch.current = e.touches[0].clientX }}
         onTouchEnd={(e) => { const d = e.changedTouches[0].clientX - touch.current; if (Math.abs(d) > 50) step(d < 0 ? 1 : -1) }}>
         {g && (

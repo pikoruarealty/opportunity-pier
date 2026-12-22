@@ -98,7 +98,7 @@ export function Footer() {
     <footer className="footer">
       <div className="wrap">
         <div className="footer-top">
-          <img src="/brand/logo-horizontal-gold.svg" width={940} height={176} alt="The Opportunity Pier" loading="lazy" />
+          <img src="/brand/logo-horizontal-gold.svg" width={940} height={176} alt="The Opportunity Pier" loading="lazy" decoding="async" />
           <p>Sabarmati Riverfront, Ahmedabad<br />Developed by E-City Ventures and Suncity Projects Pvt. Ltd.</p>
           <nav aria-label="Footer">
             <a href="#spaces">Spaces</a><a href="#location">Location</a><a href="#faq">Questions</a><a href="#enquire">Enquire Now</a>

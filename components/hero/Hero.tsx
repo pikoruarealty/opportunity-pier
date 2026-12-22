@@ -2,6 +2,7 @@
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
+import { smooth } from '@/lib/lenis'
 import type { SceneHandle } from './Scene'
 import { HOLD, PHASES, clamp, progressForPhase, stateAt } from './timeline'
 
@@ -23,7 +24,7 @@ function Still({ n, alt, priority }: { n: number; alt: string; priority?: boolea
     <picture>
       <source media="(max-aspect-ratio: 999/1000)" srcSet={`/hero/tall${n}.webp`} width={1036} height={1757} />
       <source media="(max-aspect-ratio: 1672/1000)" srcSet={`/hero/mid${n}.webp`} width={1672} height={1672} />
-      <img className="hero-frame" src={`/hero/wide${n}.webp`} width={2272} height={1000} alt={alt} fetchPriority={priority ? 'high' : undefined} style={priority ? undefined : { opacity: 0 }} />
+      <img className="hero-frame" src={`/hero/wide${n}.webp`} width={2272} height={1000} alt={alt} decoding="async" fetchPriority={priority ? 'high' : undefined} style={priority ? undefined : { opacity: 0 }} />
     </picture>
   )
 }
@@ -36,11 +37,13 @@ export default function Hero() {
   const nowRef = useRef<HTMLParagraphElement>(null)
   const handle = useRef<SceneHandle>({ progress: 0, invalidate: () => {} })
   const prevPhase = useRef(-1)
+  const imgs = useRef<HTMLElement[]>([])
   const [mode, setMode] = useState<Mode>('poster')
   const [small, setSmall] = useState(false)
   const [ready, setReady] = useState(false)
   const [phase, setPhase] = useState(0)
   const [still, setStill] = useState(false)
+  const onReady = useCallback(() => setReady(true), [])
 
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -78,19 +81,22 @@ export default function Hero() {
     const st = stateAt(p)
     setPhase(st.phase)
     if (bar.current) bar.current.style.transform = `scaleX(${clamp(p / (1 - HOLD))})`
-    stack.current?.querySelectorAll<HTMLElement>('img').forEach((img, k) => {
+    imgs.current.forEach((img, k) => {
       img.style.opacity = String(k <= st.i ? 1 : k === st.i + 1 ? st.t : 0)
     })
   }, [])
 
-  useEffect(() => { show(handle.current.progress) }, [mode, show])
+  useEffect(() => {
+    imgs.current = stack.current ? Array.from(stack.current.querySelectorAll<HTMLElement>('img')) : []
+    show(handle.current.progress)
+  }, [mode, show])
 
   useGSAP(() => {
     if (still) return
     const state = { p: 0 }
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
+      scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.3 },
     })
     tl.to(state, { p: 1, duration: 1, onUpdate: () => show(state.p) }, 0)
       .to('[data-line]', { yPercent: -115, duration: 0.05, stagger: 0.01, ease: 'power1.in' }, 0.035)
@@ -103,7 +109,9 @@ export default function Hero() {
   const goTo = (k: number) => {
     if (still) return show(progressForPhase(k))
     const el = root.current!
-    scrollTo({ top: el.offsetTop + progressForPhase(k) * (el.offsetHeight - innerHeight), behavior: 'smooth' })
+    const top = el.offsetTop + progressForPhase(k) * (el.offsetHeight - innerHeight)
+    if (smooth.current) smooth.current.scrollTo(top, { duration: 1.8 })
+    else scrollTo({ top, behavior: 'smooth' })
   }
 
   return (
@@ -115,7 +123,7 @@ export default function Hero() {
         )}
         {mode === 'webgl' && (
           <div className="hero-canvas" data-ready={ready || undefined}>
-            <Scene handle={handle} small={small} onReady={() => setReady(true)} />
+            <Scene handle={handle} small={small} onReady={onReady} />
           </div>
         )}
         <div ref={shade} className="hero-shade" aria-hidden="true" />
