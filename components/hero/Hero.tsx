@@ -1,92 +1,155 @@
 'use client'
-import dynamic from 'next/dynamic'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
-import type { SceneHandle } from './Scene'
-import { PHASES, stateAt } from './timeline'
-
-const Scene = dynamic(() => import('./Scene'), { ssr: false })
-
-type Mode = 'poster' | 'webgl' | 'images'
-
-function hasWebGL2() {
-  try {
-    return Boolean(document.createElement('canvas').getContext('webgl2'))
-  } catch {
-    return false
-  }
-}
-
-/** Stills rendered from the scene itself, in three crops, so the hand-over to WebGL is invisible. */
-function Still({ n, alt, priority }: { n: number; alt: string; priority?: boolean }) {
-  return (
-    <picture>
-      <source media="(max-aspect-ratio: 999/1000)" srcSet={`/hero/tall${n}.webp`} width={1036} height={1757} />
-      <source media="(max-aspect-ratio: 1672/1000)" srcSet={`/hero/mid${n}.webp`} width={1672} height={1672} />
-      <img className="hero-frame" src={`/hero/wide${n}.webp`} width={2272} height={1000} alt={alt} decoding="async" fetchPriority={priority ? 'high' : undefined} style={priority ? undefined : { opacity: 0 }} />
-    </picture>
-  )
-}
+import { useEffect, useRef, useState } from 'react'
+import { gsap, useGSAP } from '@/lib/gsap'
+import { FRAMES, PHASES, clamp, loadOrder, phaseAt, seqPos } from './sequence'
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null)
   const shade = useRef<HTMLDivElement>(null)
-  const stack = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
   const nowRef = useRef<HTMLParagraphElement>(null)
-  const handle = useRef<SceneHandle>({ progress: 0, invalidate: () => {} })
+  const target = useRef(0)
   const prevPhase = useRef(-1)
-  const imgs = useRef<HTMLElement[]>([])
-  const [mode, setMode] = useState<Mode>('poster')
-  const [small, setSmall] = useState(false)
   const [ready, setReady] = useState(false)
   const [phase, setPhase] = useState(0)
   const [still, setStill] = useState(false)
-  const onReady = useCallback(() => setReady(true), [])
 
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => setStill(motion.matches)
+    const sync = () => { setStill(motion.matches); if (motion.matches) target.current = 0.4 }
     sync()
     motion.addEventListener('change', sync)
-    setSmall(innerWidth < 900)
-    const params = new URLSearchParams(location.search)
-    const start = () => setMode(hasWebGL2() && !params.has('nogl') ? 'webgl' : 'images')
-    // Let the headline and poster paint before the 3D code is fetched.
-    const idle = typeof requestIdleCallback === 'function' ? requestIdleCallback(start, { timeout: 900 }) : setTimeout(start, 250) as unknown as number
+    return () => motion.removeEventListener('change', sync)
+  }, [])
+
+  // Sequence player: loads frames progressively, blends neighbours, follows the scroll target with damping.
+  useEffect(() => {
+    const cv = canvas.current!
+    const ctx = cv.getContext('2d', { alpha: false })!
+    const prefix = innerWidth < 900 ? 'm' : 'd'
+    const imgs: (HTMLImageElement | undefined)[] = new Array(FRAMES)
+    let live = true, visible = true, dirty = true, cur = target.current, cw = 0, ch = 0
+
+    const load = (i: number) => new Promise<void>((done) => {
+      const im = new Image()
+      im.decoding = 'async'
+      im.onload = () => { imgs[i] = im; dirty = true; done() }
+      im.onerror = () => done()
+      im.src = `/seq/${prefix}${String(i + 1).padStart(3, '0')}.webp`
+    })
+    ;(async () => {
+      const order = loadOrder(FRAMES)
+      await load(order[0])
+      if (!live) return
+      setReady(true)
+      let k = 1
+      const worker = async () => { while (live && k < order.length) await load(order[k++]) }
+      await Promise.all([worker(), worker(), worker(), worker()])
+    })()
+
+    // Portrait screens continue the sky above the frame: average the top rows into a tiny strip, then stretch it smoothly.
+    const strip = document.createElement('canvas')
+    strip.width = 8; strip.height = 1
+    const sctx = strip.getContext('2d')!
+    const soft = document.createElement('canvas')
+    const softCtx = soft.getContext('2d')!
+    sctx.imageSmoothingQuality = 'high'
+    const resize = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 1.25)
+      cw = cv.width = Math.round(cv.clientWidth * dpr)
+      ch = cv.height = Math.round(cv.clientHeight * dpr)
+      dirty = true
+    }
+    resize()
+    let timer = 0
+    const onResize = () => { clearTimeout(timer); timer = window.setTimeout(resize, 120) }
+    addEventListener('resize', onResize)
+
+    const paint = (im: HTMLImageElement, alpha: number) => {
+      const iw = im.naturalWidth, ih = im.naturalHeight
+      let s: number, dx: number, dy: number
+      if (cw / ch < 0.9) {
+        // Portrait: keep the tower large, centred on the building, and continue the sky above it.
+        s = Math.max(cw / iw, (0.56 * ch) / ih)
+        dx = clamp(cw / 2 - iw * s * 0.54, cw - iw * s, 0)
+        dy = ch - ih * s
+      } else {
+        s = Math.max(cw / iw, ch / ih)
+        dx = (cw - iw * s) / 2
+        dy = (ch - ih * s) * 0.7
+      }
+      ctx.globalAlpha = alpha
+      if (dy <= 0) {
+        ctx.drawImage(im, dx, dy, iw * s, ih * s)
+        return
+      }
+      // Portrait: extended sky above, then the frame's own top edge fades in over `fade` px so there is no seam.
+      const fade = Math.round(Math.min(ih * s * 0.3, 200))
+      sctx.globalAlpha = 1
+      sctx.drawImage(im, 0, 0, iw, Math.round(ih * 0.06), 0, 0, 8, 1)
+      ctx.imageSmoothingEnabled = true
+      ctx.drawImage(strip, 0, 0, 8, 1, 0, 0, cw, dy + fade)
+      soft.width = cw; soft.height = fade
+      softCtx.globalCompositeOperation = 'source-over'
+      softCtx.drawImage(im, dx, 0, iw * s, ih * s)
+      softCtx.globalCompositeOperation = 'destination-in'
+      const g = softCtx.createLinearGradient(0, 0, 0, fade)
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)')
+      softCtx.fillStyle = g
+      softCtx.fillRect(0, 0, cw, fade)
+      ctx.drawImage(soft, 0, dy)
+      ctx.save()
+      ctx.beginPath(); ctx.rect(0, dy + fade, cw, ch); ctx.clip()
+      ctx.drawImage(im, dx, dy, iw * s, ih * s)
+      ctx.restore()
+    }
+
+    const draw = (pos: number) => {
+      const f = pos * (FRAMES - 1)
+      const i0 = Math.floor(f)
+      let a = -1, b = -1
+      for (let i = i0; i >= 0; i--) if (imgs[i]) { a = i; break }
+      for (let i = Math.min(FRAMES - 1, i0 + 1); i < FRAMES; i++) if (imgs[i]) { b = i; break }
+      if (a < 0 && b < 0) return
+      if (a < 0) a = b
+      if (b < 0) b = a
+      paint(imgs[a]!, 1)
+      if (b !== a) paint(imgs[b]!, clamp((f - a) / (b - a)))
+      ctx.globalAlpha = 1
+    }
+
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) dirty = true })
+    io.observe(cv)
+
+    const tick = (_: number, dtMs: number) => {
+      if (!visible) return
+      const want = seqPos(target.current)
+      const diff = want - cur
+      if (Math.abs(diff) > 0.0002) {
+        cur += diff * (1 - Math.exp(-Math.min(dtMs, 50) / 1000 * 14))
+        dirty = true
+      } else if (cur !== want) { cur = want; dirty = true }
+      if (!dirty) return
+      dirty = false
+      draw(cur)
+    }
+    gsap.ticker.add(tick)
     return () => {
-      motion.removeEventListener('change', sync)
-      if (typeof cancelIdleCallback === 'function') cancelIdleCallback(idle)
-      else clearTimeout(idle)
+      live = false
+      gsap.ticker.remove(tick)
+      removeEventListener('resize', onResize)
+      clearTimeout(timer)
+      io.disconnect()
     }
   }, [])
 
-  // Animate label children when phase integer changes
   useEffect(() => {
     if (still || phase === prevPhase.current || !nowRef.current) return
     prevPhase.current = phase
     const children = nowRef.current.children
     if (!children.length) return
-    gsap.fromTo(
-      children,
-      { opacity: 0, y: 14 },
-      { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.07, overwrite: 'auto' }
-    )
+    gsap.fromTo(children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.07, overwrite: 'auto' })
   }, [phase, still])
-
-  const show = useCallback((p: number) => {
-    handle.current.progress = p
-    handle.current.invalidate()
-    const st = stateAt(p)
-    setPhase(st.phase)
-    imgs.current.forEach((img, k) => {
-      img.style.opacity = String(k <= st.i ? 1 : k === st.i + 1 ? st.t : 0)
-    })
-  }, [])
-
-  useEffect(() => {
-    imgs.current = stack.current ? Array.from(stack.current.querySelectorAll<HTMLElement>('img')) : []
-    show(handle.current.progress)
-  }, [mode, show])
 
   useGSAP(() => {
     if (still) return
@@ -95,26 +158,19 @@ export default function Hero() {
       defaults: { ease: 'none' },
       scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true },
     })
-    tl.to(state, { p: 1, duration: 1, onUpdate: () => show(state.p) }, 0)
+    tl.to(state, { p: 1, duration: 1, onUpdate: () => { target.current = state.p; setPhase(phaseAt(state.p)) } }, 0)
       .to('[data-line]', { yPercent: -115, duration: 0.05, stagger: 0.01, ease: 'power1.in' }, 0.035)
       .to('[data-follow]', { autoAlpha: 0, duration: 0.035 }, 0.035)
       .to(shade.current, { autoAlpha: 0, duration: 0.06 }, 0.055)
       .fromTo('.day-now', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.03 }, 0.105)
-    return () => { ScrollTrigger.refresh() }
   }, { scope: root, dependencies: [still], revertOnUpdate: true })
 
   return (
-    <section ref={root} className="hero" id="top" data-still={still || undefined} aria-label="The Opportunity Pier, from sunrise to night">
+    <section ref={root} className="hero" id="top" data-still={still || undefined} aria-label="The Opportunity Pier, from dawn to day">
+      <link rel="preload" as="image" href="/seq/d001.webp" media="(min-width: 900px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/seq/m001.webp" media="(max-width: 899px)" fetchPriority="high" />
       <div className="hero-stage">
-        <Still n={1} priority alt="Architectural representation of The Opportunity Pier: a long glazed tower with sweeping copper bands above a planted retail base, at sunrise" />
-        {mode === 'images' && (
-          <div ref={stack} aria-hidden="true">{PHASES.map((p, k) => <Still key={p.label} n={k + 1} alt="" />)}</div>
-        )}
-        {mode === 'webgl' && (
-          <div className="hero-canvas" data-ready={ready || undefined}>
-            <Scene handle={handle} small={small} onReady={onReady} />
-          </div>
-        )}
+        <canvas ref={canvas} className="hero-canvas" data-ready={ready || undefined} role="img" aria-label="Architectural representation of The Opportunity Pier: a long glazed tower with sweeping copper bands above a planted retail base, from dawn to full daylight" />
         <div ref={shade} className="hero-shade" aria-hidden="true" />
         <div className="hero-aura" data-phase={phase} aria-hidden="true">{PHASES.map((p) => <i key={p.label} />)}</div>
         <ul className="hero-particles" aria-hidden="true">{[0,1,2,3,4,5,6,7].map(i=><li key={i}/>)}</ul>
@@ -131,10 +187,11 @@ export default function Hero() {
             </div>
           </div>
         </div>
-        <p ref={nowRef} className="day-now" data-dark={phase > 3 || undefined}>
+        <p ref={nowRef} className="day-now">
           <strong>{PHASES[phase].label}</strong>
           <span>{PHASES[phase].line}</span>
         </p>
+        <p className="day-hint-bottom" aria-hidden="true">{still ? '' : 'Scroll'}</p>
       </div>
     </section>
   )

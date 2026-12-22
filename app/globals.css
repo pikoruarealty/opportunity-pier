@@ -58,15 +58,14 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .menu nav a { font: 500 clamp(2rem, 9.5vw, 3rem)/1.1 var(--serif), serif; padding: .28em 0; }
 .menu nav a:last-child { color: var(--copper); }
 
-/* Hero: a fixed camera. .hero-frame mirrors frameLayout() in timeline.ts */
+/* Hero: scroll-scrubbed image sequence on a canvas */
 .hero { height: 450vh; position: relative; }
 .hero[data-still] { height: 100svh; }
 .hero-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--navy); }
-.hero-frame { --s: max(.1svh, calc(100vw / 2272)); position: absolute; max-width: none; top: 0; left: calc(50vw - var(--s) * 1136); width: calc(var(--s) * 2272); height: calc(var(--s) * 1000); }
-@media (max-aspect-ratio: 1672/1000) { .hero-frame { top: auto; bottom: 0; left: 0; width: 100vw; height: 100vw; } }
-@media (max-aspect-ratio: 999/1000) { .hero-frame { bottom: auto; top: calc(78svh - 100vw * 2441 / 1480); height: calc(100vw * 2510 / 1480); } }
-.hero-canvas { position: absolute; inset: 0; contain: strict; opacity: 0; transition: opacity .7s; }
+.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; contain: strict; opacity: 0; transition: opacity .7s; }
 .hero-canvas[data-ready] { opacity: 1; }
+.hero-stage::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: 34%; background: linear-gradient(rgb(6 36 31 / 0), rgb(6 36 31 / .6)); pointer-events: none; }
+.day-hint-bottom { position: absolute; z-index: 2; right: var(--pad); bottom: clamp(28px, 7svh, 72px); font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
 .hero-stage::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 108px; background: linear-gradient(rgb(6 36 31 / .72), rgb(6 36 31 / 0)); pointer-events: none; }
 .hero-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 62% at 4% 14%, rgb(6 36 31 / .82), rgb(6 36 31 / .5) 45%, rgb(6 36 31 / 0)); pointer-events: none; }
 .hero-copy { position: absolute; z-index: 2; left: var(--pad); top: calc(var(--head) + 1.6svh); }
