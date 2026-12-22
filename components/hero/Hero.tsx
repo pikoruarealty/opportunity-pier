@@ -2,9 +2,8 @@
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
-import { smooth } from '@/lib/lenis'
 import type { SceneHandle } from './Scene'
-import { HOLD, PHASES, clamp, progressForPhase, stateAt } from './timeline'
+import { PHASES, stateAt } from './timeline'
 
 const Scene = dynamic(() => import('./Scene'), { ssr: false })
 
@@ -32,7 +31,6 @@ function Still({ n, alt, priority }: { n: number; alt: string; priority?: boolea
 export default function Hero() {
   const root = useRef<HTMLElement>(null)
   const shade = useRef<HTMLDivElement>(null)
-  const bar = useRef<HTMLSpanElement>(null)
   const stack = useRef<HTMLDivElement>(null)
   const nowRef = useRef<HTMLParagraphElement>(null)
   const handle = useRef<SceneHandle>({ progress: 0, invalidate: () => {} })
@@ -80,7 +78,6 @@ export default function Hero() {
     handle.current.invalidate()
     const st = stateAt(p)
     setPhase(st.phase)
-    if (bar.current) bar.current.style.transform = `scaleX(${clamp(p / (1 - HOLD))})`
     imgs.current.forEach((img, k) => {
       img.style.opacity = String(k <= st.i ? 1 : k === st.i + 1 ? st.t : 0)
     })
@@ -105,14 +102,6 @@ export default function Hero() {
       .fromTo('.day-now', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.03 }, 0.105)
     return () => { ScrollTrigger.refresh() }
   }, { scope: root, dependencies: [still], revertOnUpdate: true })
-
-  const goTo = (k: number) => {
-    if (still) return show(progressForPhase(k))
-    const el = root.current!
-    const top = el.offsetTop + progressForPhase(k) * (el.offsetHeight - innerHeight)
-    if (smooth.current) smooth.current.scrollTo(top, { duration: 1.8 })
-    else scrollTo({ top, behavior: 'smooth' })
-  }
 
   return (
     <section ref={root} className="hero" id="top" data-still={still || undefined} aria-label="The Opportunity Pier, from sunrise to night">
@@ -146,15 +135,6 @@ export default function Hero() {
           <strong>{PHASES[phase].label}</strong>
           <span>{PHASES[phase].line}</span>
         </p>
-        <nav className="day" aria-label="Time of day">
-          <div className="day-track"><span ref={bar} /></div>
-          <ol>
-            {PHASES.map((p, k) => (
-              <li key={p.label}><button type="button" onClick={() => goTo(k)} aria-current={phase === k ? 'step' : undefined}>{p.label}</button></li>
-            ))}
-          </ol>
-          <p className="day-hint">{still ? 'Choose a time of day' : 'Scroll through the day'}</p>
-        </nav>
       </div>
     </section>
   )
