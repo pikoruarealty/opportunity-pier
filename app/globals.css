@@ -99,13 +99,21 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 
 /* Phase ambient aura — warm/cool tint that follows the sun */
 .hero-aura { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.hero-aura[data-phase="0"] { background: radial-gradient(ellipse 55% 40% at 18% 85%, rgb(217 180 95 / .18) 0%, transparent 100%); transition: background 1.6s ease; }
-.hero-aura[data-phase="1"] { background: radial-gradient(ellipse 50% 35% at 55% 72%, rgb(180 220 255 / .08) 0%, transparent 100%); transition: background 1.6s ease; }
-.hero-aura[data-phase="2"] { background: radial-gradient(ellipse 45% 30% at 78% 65%, rgb(255 255 255 / .07) 0%, transparent 100%); transition: background 1.6s ease; }
-.hero-aura[data-phase="3"] { background: radial-gradient(ellipse 50% 35% at 65% 70%, rgb(200 230 255 / .06) 0%, transparent 100%); transition: background 1.6s ease; }
-.hero-aura[data-phase="4"] { background: radial-gradient(ellipse 60% 42% at 22% 82%, rgb(217 180 95 / .22) 0%, transparent 100%); transition: background 1.6s ease; }
-.hero-aura[data-phase="5"] { background: radial-gradient(ellipse 55% 38% at 28% 78%, rgb(90 130 200 / .12) 0%, transparent 100%); transition: background 1.6s ease; }
-.hero-aura[data-phase="6"] { background: radial-gradient(ellipse 50% 35% at 20% 85%, rgb(8 40 34 / .18) 0%, transparent 100%); transition: background 1.6s ease; }
+.hero-aura > i { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; }
+.hero-aura[data-phase="0"] > i:nth-child(1) { opacity: 1; }
+.hero-aura[data-phase="1"] > i:nth-child(2) { opacity: 1; }
+.hero-aura[data-phase="2"] > i:nth-child(3) { opacity: 1; }
+.hero-aura[data-phase="3"] > i:nth-child(4) { opacity: 1; }
+.hero-aura[data-phase="4"] > i:nth-child(5) { opacity: 1; }
+.hero-aura[data-phase="5"] > i:nth-child(6) { opacity: 1; }
+.hero-aura[data-phase="6"] > i:nth-child(7) { opacity: 1; }
+.hero-aura > i:nth-child(1) { background: radial-gradient(ellipse 55% 40% at 18% 85%, rgb(217 180 95 / .18) 0%, transparent 100%); }
+.hero-aura > i:nth-child(2) { background: radial-gradient(ellipse 50% 35% at 55% 72%, rgb(180 220 255 / .08) 0%, transparent 100%); }
+.hero-aura > i:nth-child(3) { background: radial-gradient(ellipse 45% 30% at 78% 65%, rgb(255 255 255 / .07) 0%, transparent 100%); }
+.hero-aura > i:nth-child(4) { background: radial-gradient(ellipse 50% 35% at 65% 70%, rgb(200 230 255 / .06) 0%, transparent 100%); }
+.hero-aura > i:nth-child(5) { background: radial-gradient(ellipse 60% 42% at 22% 82%, rgb(217 180 95 / .22) 0%, transparent 100%); }
+.hero-aura > i:nth-child(6) { background: radial-gradient(ellipse 55% 38% at 28% 78%, rgb(90 130 200 / .12) 0%, transparent 100%); }
+.hero-aura > i:nth-child(7) { background: radial-gradient(ellipse 50% 35% at 20% 85%, rgb(8 40 34 / .18) 0%, transparent 100%); }
 
 /* Floating river-light particles */
 .hero-particles { list-style: none; position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }

@@ -10,6 +10,7 @@ type Frame = { base: Texture; sky: Texture; orb: Texture }
 
 function FixedFrame({ handle, small, onReady }: { handle: RefObject<SceneHandle>; small: boolean; onReady: () => void }) {
   const { gl, invalidate, size, setDpr, viewport } = useThree()
+  const cur = useRef(-1)
   const ema = useRef(16)
   const lastAdj = useRef(0)
   const frames = useRef<Frame[]>([])
@@ -86,7 +87,15 @@ function FixedFrame({ handle, small, onReady }: { handle: RefObject<SceneHandle>
     const f = frames.current
     if (!f.length) return
     const u = material.uniforms
-    const st = stateAt(handle.current.progress)
+    // Critically-damped follow of the scroll target: frame pacing no longer depends on scroll event cadence.
+    const target = handle.current.progress
+    if (cur.current < 0) cur.current = target
+    const diff = target - cur.current
+    if (Math.abs(diff) > 0.0004) {
+      cur.current += diff * (1 - Math.exp(-Math.min(delta, 0.05) * 14))
+      invalidate()
+    } else cur.current = target
+    const st = stateAt(cur.current)
     // Until the next frame has arrived the light simply waits at the last one available.
     const ready = f.length > st.i + 1
     const a = f[Math.min(st.i, f.length - 1)], b = ready ? f[st.i + 1] : a

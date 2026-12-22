@@ -68,8 +68,8 @@ export default function Hero() {
     if (!children.length) return
     gsap.fromTo(
       children,
-      { opacity: 0, y: 14, filter: 'blur(4px)' },
-      { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.55, ease: 'power3.out', stagger: 0.07, overwrite: 'auto' }
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.07, overwrite: 'auto' }
     )
   }, [phase, still])
 
@@ -116,7 +116,7 @@ export default function Hero() {
           </div>
         )}
         <div ref={shade} className="hero-shade" aria-hidden="true" />
-        <div className="hero-aura" data-phase={phase} aria-hidden="true" />
+        <div className="hero-aura" data-phase={phase} aria-hidden="true">{PHASES.map((p) => <i key={p.label} />)}</div>
         <ul className="hero-particles" aria-hidden="true">{[0,1,2,3,4,5,6,7].map(i=><li key={i}/>)}</ul>
         <div className="hero-copy">
           <h1>
