@@ -96,7 +96,7 @@ export default function Hero() {
     const state = { p: 0 }
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.3 },
+      scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true },
     })
     tl.to(state, { p: 1, duration: 1, onUpdate: () => show(state.p) }, 0)
       .to('[data-line]', { yPercent: -115, duration: 0.05, stagger: 0.01, ease: 'power1.in' }, 0.035)

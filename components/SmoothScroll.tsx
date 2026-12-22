@@ -10,7 +10,8 @@ export default function SmoothScroll() {
     const mq = matchMedia('(prefers-reduced-motion: reduce)')
     if (mq.matches) return
     const lenis = new Lenis({
-      lerp: 0.1,
+      lerp: 0.12,
+      wheelMultiplier: 1,
       smoothWheel: true,
       anchors: { offset: -72 },
     })

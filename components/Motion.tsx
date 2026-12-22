@@ -25,7 +25,7 @@ export default function Motion() {
       gsap.utils.toArray<HTMLElement>('[data-open]').forEach((el) => {
         gsap.fromTo(el,
           { clipPath: 'inset(16% 14% 16% 14%)' },
-          { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 15%', scrub: 0.5 } }
+          { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 15%', scrub: true } }
         )
       })
 
@@ -87,7 +87,7 @@ export default function Motion() {
         const amount = parseFloat(el.dataset.parallax ?? '60')
         gsap.fromTo(el,
           { y: -amount * 0.5 },
-          { y: amount * 0.5, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.8 } }
+          { y: amount * 0.5, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }
         )
       })
 
