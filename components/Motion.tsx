@@ -100,7 +100,40 @@ export default function Motion() {
         })
       })
 
-      return () => { live = false; splits.forEach((s) => s.revert()) }
+      /* 9. FAQ rows rise in */
+      gsap.utils.toArray<HTMLElement>('[data-faq]').forEach((el, i) => {
+        gsap.from(el, { opacity: 0, y: 22, duration: 0.7, ease: 'power3.out', delay: (i % 4) * 0.06, scrollTrigger: { trigger: el, start: 'top 92%', once: true } })
+      })
+
+      /* 10. Enquire image: slow settle as the section scrolls past */
+      const eImg = document.querySelector<HTMLElement>('.enquire-visual img')
+      if (eImg) gsap.fromTo(eImg, { scale: 1.12, yPercent: -3 }, { scale: 1, yPercent: 3, ease: 'none', scrollTrigger: { trigger: '.enquire', start: 'top bottom', end: 'bottom top', scrub: true } })
+
+      /* 11. Footer: headline lines, columns, giant wordmark */
+      const footer = document.querySelector('.footer')
+      if (footer) {
+        const tl = gsap.timeline({ scrollTrigger: { trigger: '.footer-cta', start: 'top 80%', once: true } })
+        tl.from('.footer-cta .eyebrow', { opacity: 0, x: -16, duration: 0.6, ease: 'power2.out' })
+          .from('.footer-cta h2', { opacity: 0, y: 60, duration: 1.1, ease: 'power3.out' }, '-=0.3')
+          .from('.footer-cta-actions .btn', { opacity: 0, y: 20, stagger: 0.1, duration: 0.7, ease: 'power3.out' }, '-=0.6')
+        gsap.from('[data-footer-col]', { opacity: 0, y: 30, stagger: 0.1, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.footer-grid', start: 'top 85%', once: true } })
+        gsap.fromTo('[data-footer-mark]', { yPercent: 40, opacity: 0.2 }, { yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.footer-mark', start: 'top 105%', end: 'bottom 85%', scrub: 0.6 } })
+      }
+
+      /* 12. Magnetic buttons (fine pointers only) */
+      const cleanups: Array<() => void> = []
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        gsap.utils.toArray<HTMLElement>('[data-magnetic]').forEach((el) => {
+          const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' })
+          const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' })
+          const move = (e: PointerEvent) => { const r = el.getBoundingClientRect(); xTo((e.clientX - r.left - r.width / 2) * 0.22); yTo((e.clientY - r.top - r.height / 2) * 0.32) }
+          const leave = () => { xTo(0); yTo(0) }
+          el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave)
+          cleanups.push(() => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave) })
+        })
+      }
+
+      return () => { live = false; splits.forEach((s) => s.revert()); cleanups.forEach((f) => f()) }
     })
   })
   return null

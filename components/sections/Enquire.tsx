@@ -92,7 +92,7 @@ export default function Enquire() {
             <Field id="email" label="Email" optional error={errors.email}>
               <input id="email" name="email" type="email" autoComplete="email" maxLength={160} {...a('email')} />
             </Field>
-            <Field id="interest" label="Space you are interested in" error={errors.interest}>
+            <Field id="interest" label="Space of interest" error={errors.interest}>
               <select id="interest" name="interest" required value={interest} onChange={(e) => setInterest(e.target.value)} {...a('interest')}>
                 <option value="" disabled>Choose a space</option>
                 {interests.map((i) => <option key={i}>{i}</option>)}

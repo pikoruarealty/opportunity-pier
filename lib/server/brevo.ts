@@ -3,22 +3,30 @@ import type { Enquiry } from '@/lib/enquiry'
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
 
 async function send(payload: Record<string, unknown>) {
-  const apiKey = process.env.BREVO_API_KEY
+  const apiKey = process.env.BREVO_API_KEY || process.env.BREVO_API
   const email = process.env.BREVO_SENDER_EMAIL
-  if (!apiKey || !email) return
+  if (!apiKey || !email) {
+    throw new Error(`not configured: missing ${[!apiKey && 'BREVO_API_KEY (or BREVO_API)', !email && 'BREVO_SENDER_EMAIL'].filter(Boolean).join(' and ')}`)
+  }
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': apiKey, 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({ sender: { email, name: process.env.BREVO_SENDER_NAME || 'The Opportunity Pier' }, ...payload }),
     signal: AbortSignal.timeout(10_000),
   })
-  if (!res.ok) throw new Error(`brevo ${res.status}: ${(await res.text()).slice(0, 200)}`)
+  if (!res.ok) {
+    const detail = (await res.text()).slice(0, 300)
+    const hint = res.status === 401 ? ' (API key invalid: use a v3 API key, not an SMTP key)'
+      : res.status === 400 && /sender/i.test(detail) ? ` (sender ${email} is not a verified sender in Brevo)`
+      : res.status === 403 ? ' (IP blocked: turn off Brevo Authorised IPs, Vercel IPs change)' : ''
+    throw new Error(`brevo ${res.status}: ${detail}${hint}`)
+  }
 }
 
 /** Lead details to the team inbox. */
 export async function notifyTeam(lead: Enquiry & { phoneVerified: boolean }) {
   const to = (process.env.LEAD_NOTIFY_EMAIL ?? '').split(',').map((e) => e.trim()).filter(Boolean)
-  if (!to.length) return
+  if (!to.length) throw new Error('not configured: LEAD_NOTIFY_EMAIL is empty, so no team email was sent')
   const rows: [string, string][] = [
     ['Name', lead.name], ['Phone', `${lead.phone}${lead.phoneVerified ? ' (OTP verified)' : ' (not verified)'}`], ['Email', lead.email || '-'],
     ['Interest', lead.interest], ['Size', lead.size || '-'], ['Grade', lead.leadCategory ? `${lead.leadCategory} (${lead.leadScore} pts)` : '-'],
