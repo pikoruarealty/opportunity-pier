@@ -7,7 +7,8 @@ export const runtime = 'nodejs'
 const MAX_SENDS = 3          // per phone, per window
 const MAX_ATTEMPTS = 5       // wrong codes per session
 const WINDOW_MS = 10 * 60_000
-const tf = (path: string) => `https://2factor.in/API/V1/${process.env.TWOFACTOR_API_KEY}/${path}`
+const apiKey = () => process.env.TWOFACTOR_API_KEY || process.env.TWO_FACTOR_API_KEY
+const tf = (path: string) => `https://2factor.in/API/V1/${apiKey()}/${path}`
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status })
 type Session = { id: string; phone: string; session_id: string; attempts: number; created_at: string }
 
@@ -16,7 +17,7 @@ export async function POST(req: NextRequest) {
     const { phone, otp, sid } = await req.json()
     const p = tenDigits(String(phone ?? ''))
     if (!/^[6-9]\d{9}$/.test(p)) return fail('Enter a valid 10-digit mobile number.')
-    if (!process.env.TWOFACTOR_API_KEY || !supabaseReady()) return fail('OTP is not set up yet. Please try again later.', 503)
+    if (!apiKey() || !supabaseReady()) return fail('OTP is not set up yet. Please try again later.', 503)
 
     /* ── Verify ── */
     if (otp) {
