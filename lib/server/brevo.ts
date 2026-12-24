@@ -1,10 +1,13 @@
 import type { Enquiry } from '@/lib/enquiry'
 
+/** Used for both sender and lead inbox when the env vars are not set. */
+const DEFAULT_EMAIL = 'luxuryrealestateahmedabad@gmail.com'
+
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
 
 async function send(payload: Record<string, unknown>) {
   const apiKey = process.env.BREVO_API_KEY || process.env.BREVO_API
-  const email = process.env.BREVO_SENDER_EMAIL
+  const email = process.env.BREVO_SENDER_EMAIL || DEFAULT_EMAIL
   if (!apiKey || !email) {
     throw new Error(`not configured: missing ${[!apiKey && 'BREVO_API_KEY (or BREVO_API)', !email && 'BREVO_SENDER_EMAIL'].filter(Boolean).join(' and ')}`)
   }
@@ -25,7 +28,7 @@ async function send(payload: Record<string, unknown>) {
 
 /** Lead details to the team inbox. */
 export async function notifyTeam(lead: Enquiry & { phoneVerified: boolean }) {
-  const to = (process.env.LEAD_NOTIFY_EMAIL ?? '').split(',').map((e) => e.trim()).filter(Boolean)
+  const to = (process.env.LEAD_NOTIFY_EMAIL || DEFAULT_EMAIL).split(',').map((e) => e.trim()).filter(Boolean)
   if (!to.length) throw new Error('not configured: LEAD_NOTIFY_EMAIL is empty, so no team email was sent')
   const rows: [string, string][] = [
     ['Name', lead.name], ['Phone', `${lead.phone}${lead.phoneVerified ? ' (OTP verified)' : ' (not verified)'}`], ['Email', lead.email || '-'],
