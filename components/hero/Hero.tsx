@@ -27,16 +27,29 @@ export default function Hero() {
     const cv = canvas.current!
     const ctx = cv.getContext('2d', { alpha: false })!
     const prefix = innerWidth < 900 ? 'm' : 'd'
-    const imgs: (HTMLImageElement | undefined)[] = new Array(FRAMES)
-    let live = true, visible = true, dirty = true, cur = target.current, cw = 0, ch = 0
+    // Encoded frames are kept (small); decoded bitmaps only for a window around the current frame (memory + main-thread safe).
+    const blobs: (Blob | undefined)[] = new Array(FRAMES)
+    const bm: (ImageBitmap | undefined)[] = new Array(FRAMES)
+    const pending = new Set<number>()
+    const ANCHOR = 15, AHEAD = 8, KEEP = 12
+    let live = true, visible = true, dirty = true, cur = target.current, cw = 0, ch = 0, lastEvict = 0
 
-    const load = (i: number) => new Promise<void>((done) => {
-      const im = new Image()
-      im.decoding = 'async'
-      im.onload = () => { imgs[i] = im; dirty = true; done() }
-      im.onerror = () => done()
-      im.src = `/seq/${prefix}${String(i + 1).padStart(3, '0')}.webp`
-    })
+    const ensure = (i: number) => {
+      if (i < 0 || i >= FRAMES || bm[i] || pending.has(i) || !blobs[i]) return
+      pending.add(i)
+      createImageBitmap(blobs[i]!).then((b) => {
+        pending.delete(i)
+        if (!live) { b.close(); return }
+        bm[i] = b; dirty = true
+      }).catch(() => pending.delete(i))
+    }
+    const load = async (i: number) => {
+      try {
+        const r = await fetch(`/seq/${prefix}${String(i + 1).padStart(3, '0')}.webp`)
+        blobs[i] = await r.blob()
+        if (i % ANCHOR === 0 || Math.abs(i - Math.round(cur * (FRAMES - 1))) <= AHEAD) ensure(i)
+      } catch { /* a missing frame is simply skipped */ }
+    }
     ;(async () => {
       const order = loadOrder(FRAMES)
       await load(order[0])
@@ -44,7 +57,7 @@ export default function Hero() {
       setReady(true)
       let k = 1
       const worker = async () => { while (live && k < order.length) await load(order[k++]) }
-      await Promise.all([worker(), worker(), worker(), worker()])
+      await Promise.all([worker(), worker(), worker()])
     })()
 
     // Portrait screens continue the sky above the frame: average the top rows into a tiny strip, then stretch it smoothly.
@@ -55,7 +68,7 @@ export default function Hero() {
     const softCtx = soft.getContext('2d')!
     sctx.imageSmoothingQuality = 'high'
     const resize = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 1.25)
+      const dpr = Math.min(devicePixelRatio || 1, 1)
       cw = cv.width = Math.round(cv.clientWidth * dpr)
       ch = cv.height = Math.round(cv.clientHeight * dpr)
       dirty = true
@@ -65,8 +78,8 @@ export default function Hero() {
     const onResize = () => { clearTimeout(timer); timer = window.setTimeout(resize, 120) }
     addEventListener('resize', onResize)
 
-    const paint = (im: HTMLImageElement, alpha: number) => {
-      const iw = im.naturalWidth, ih = im.naturalHeight
+    const paint = (im: ImageBitmap, alpha: number) => {
+      const iw = im.width, ih = im.height
       let s: number, dx: number, dy: number
       if (cw / ch < 0.9) {
         // Portrait: keep the tower large, centred on the building, and continue the sky above it.
@@ -108,13 +121,13 @@ export default function Hero() {
       const f = pos * (FRAMES - 1)
       const i0 = Math.floor(f)
       let a = -1, b = -1
-      for (let i = i0; i >= 0; i--) if (imgs[i]) { a = i; break }
-      for (let i = Math.min(FRAMES - 1, i0 + 1); i < FRAMES; i++) if (imgs[i]) { b = i; break }
+      for (let i = i0; i >= 0; i--) if (bm[i]) { a = i; break }
+      for (let i = Math.min(FRAMES - 1, i0 + 1); i < FRAMES; i++) if (bm[i]) { b = i; break }
       if (a < 0 && b < 0) return
       if (a < 0) a = b
       if (b < 0) b = a
-      paint(imgs[a]!, 1)
-      if (b !== a) paint(imgs[b]!, clamp((f - a) / (b - a)))
+      paint(bm[a]!, 1)
+      if (b !== a) paint(bm[b]!, clamp((f - a) / (b - a)))
       ctx.globalAlpha = 1
     }
 
@@ -123,6 +136,13 @@ export default function Hero() {
 
     const tick = (_: number, dtMs: number) => {
       if (!visible) return
+      const center = Math.round(cur * (FRAMES - 1))
+      for (let d = 0; d <= AHEAD; d++) { ensure(center + d); ensure(center - d) }
+      const now = performance.now()
+      if (now - lastEvict > 400) {
+        lastEvict = now
+        for (let i = 0; i < FRAMES; i++) if (bm[i] && i % ANCHOR !== 0 && Math.abs(i - center) > KEEP) { bm[i]!.close(); bm[i] = undefined }
+      }
       const want = seqPos(target.current)
       const diff = want - cur
       if (Math.abs(diff) > 0.0002) {
@@ -140,6 +160,7 @@ export default function Hero() {
       removeEventListener('resize', onResize)
       clearTimeout(timer)
       io.disconnect()
+      bm.forEach((b) => b?.close())
     }
   }, [])
 
@@ -172,17 +193,16 @@ export default function Hero() {
       <div className="hero-stage">
         <canvas ref={canvas} className="hero-canvas" data-ready={ready || undefined} role="img" aria-label="Architectural representation of The Opportunity Pier: a long glazed tower with sweeping copper bands above a planted retail base, from dawn to full daylight" />
         <div ref={shade} className="hero-shade" aria-hidden="true" />
-        <div className="hero-aura" data-phase={phase} aria-hidden="true">{PHASES.map((p) => <i key={p.label} />)}</div>
-        <ul className="hero-particles" aria-hidden="true">{[0,1,2,3,4,5,6,7].map(i=><li key={i}/>)}</ul>
         <div className="hero-copy">
           <h1>
-            <span className="clip"><span data-line><span className="rise">Every business has an address.</span></span></span>
-            <span className="clip"><span data-line><span className="rise" style={{ animationDelay: '.12s' }}>Very few have a view.</span></span></span>
+            <span className="clip"><span data-line><span className="rise">The Sabarmati Riverfront</span></span></span>
+            <span className="clip"><span data-line><span className="rise" style={{ animationDelay: '.12s' }}>now has a business address.</span></span></span>
           </h1>
           <div data-follow className="hero-follow">
-            <p>The Opportunity Pier, Sabarmati Riverfront, Ahmedabad.</p>
+            <span className="hero-river" aria-hidden="true" />
+            <p>The Opportunity Pier stands directly on the waterfront in Ahmedabad, with the river in view from every floor.</p>
             <div className="hero-actions">
-              <a className="btn solid" href="#project">Discover the Opportunity</a>
+              <a className="btn solid" href="#river">See the riverfront</a>
               <a className="btn line" href="#enquire">Enquire Now</a>
             </div>
           </div>
@@ -191,7 +211,10 @@ export default function Hero() {
           <strong>{PHASES[phase].label}</strong>
           <span>{PHASES[phase].line}</span>
         </p>
-        <p className="day-hint-bottom" aria-hidden="true">{still ? '' : 'Scroll'}</p>
+        <aside className="hero-facts" aria-label="The riverfront">
+          <p><strong>11.25 km</strong> of landscaped riverfront runs through the city.</p>
+          <p>Plot allotted by the Sabarmati Riverfront Development Corporation.</p>
+        </aside>
       </div>
     </section>
   )

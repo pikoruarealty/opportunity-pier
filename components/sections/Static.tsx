@@ -21,7 +21,7 @@ export function Project() {
 
 export function River() {
   return (
-    <section className="river" aria-labelledby="river-h">
+    <section id="river" className="river" aria-labelledby="river-h">
       <figure data-open className="river-img">
         <Pic name="boardroom" w={1672} h={941} alt="Concept boardroom with floor-to-ceiling glazing looking across a wide river to the city" />
         <figcaption>Concept interior. View shown for illustration.</figcaption>

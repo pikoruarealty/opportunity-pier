@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 
-const links = [['#project', 'Project'], ['#architecture', 'Architecture'], ['#spaces', 'Spaces'], ['#location', 'Location'], ['#gallery', 'Gallery'], ['#developers', 'Developers']] as const
+const links = [['#project', 'Project'], ['#river', 'Riverfront'], ['#architecture', 'Architecture'], ['#spaces', 'Spaces'], ['#location', 'Location'], ['#gallery', 'Gallery'], ['#developers', 'Developers']] as const
 
 export default function Header() {
   const [solid, setSolid] = useState(false)
