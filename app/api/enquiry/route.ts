@@ -1,6 +1,10 @@
 import { appendFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
+import { after } from 'next/server'
 import { validateEnquiry } from '@/lib/enquiry'
+import { leadsTable, sb, supabaseReady } from '@/lib/server/supabase'
+import { phoneTokenValid, tenDigits } from '@/lib/server/token'
+import { notifyTeam, thankLead } from '@/lib/server/brevo'
 
 export const runtime = 'nodejs'
 
@@ -36,10 +40,22 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Several enquiries were just sent from this connection. Try again in ten minutes.' }, { status: 429 })
   }
 
-  const record = { ...data, receivedAt: new Date().toISOString() }
+  const phoneVerified = phoneTokenValid(body.verifyToken, tenDigits(data.phone))
+  const record = { ...data, phoneVerified, receivedAt: new Date().toISOString() }
   const { ENQUIRY_WEBHOOK_URL: hook, ENQUIRY_FILE: file } = process.env
   try {
-    if (hook) {
+    if (supabaseReady()) {
+      await sb(leadsTable(), {
+        method: 'POST',
+        prefer: 'return=minimal',
+        body: {
+          project_slug: process.env.LEAD_PROJECT_SLUG || 'opportunity-pier',
+          name: data.name, phone: data.phone, email: data.email || null, interest: data.interest, size: data.size || null,
+          message: data.message || null, lead_score: data.leadScore ?? null, lead_category: data.leadCategory ?? null,
+          phone_verified: phoneVerified, source_url: req.headers.get('referer')?.slice(0, 300) ?? null,
+        },
+      })
+    } else if (hook) {
       const res = await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(record), signal: AbortSignal.timeout(8000) })
       if (!res.ok) throw new Error(`webhook ${res.status}`)
     } else if (file) {
@@ -52,5 +68,10 @@ export async function POST(req: Request) {
     console.error('[enquiry]', e instanceof Error ? e.message : e)
     return Response.json({ error: 'Your enquiry was not sent because our inbox is unavailable. Your details are still here, so try again shortly.' }, { status: 503 })
   }
+  // Emails never hold up or fail the enquiry: the lead is already saved.
+  after(async () => {
+    const results = await Promise.allSettled([notifyTeam({ ...data, phoneVerified }), thankLead(data)])
+    results.forEach((r) => r.status === 'rejected' && console.error('[brevo]', r.reason instanceof Error ? r.reason.message : r.reason))
+  })
   return Response.json({ ok: true })
 }

@@ -121,7 +121,7 @@ export default function LeadPopup() {
   const [phone, setPhone]   = useState('')
   const [email, setEmail]   = useState('')
   const [otp, setOtp]       = useState('')
-  const [devOtp, setDevOtp] = useState('')
+  const sidRef = useRef('')
   const [resend, setResend] = useState(0)
   const [busy, setBusy]     = useState(false)
   const [err, setErr]       = useState('')
@@ -171,7 +171,7 @@ export default function LeadPopup() {
       const r = await fetch('/api/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) })
       const d = await r.json()
       if (!r.ok) { setErr(d.error || 'Could not send OTP.'); return }
-      if (d.dev_otp) setDevOtp(d.dev_otp)
+      sidRef.current = d.sid
       setOtp(''); setResend(30); setStep('otp')
     } catch { setErr('Could not connect.') } finally { setBusy(false) }
   }
@@ -182,7 +182,8 @@ export default function LeadPopup() {
     try {
       const r = await fetch('/api/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) })
       const d = await r.json()
-      if (d.dev_otp) setDevOtp(d.dev_otp)
+      if (!r.ok) { setErr(d.error || 'Could not resend OTP.'); return }
+      sidRef.current = d.sid
       setOtp(''); setResend(30)
     } catch { setErr('Could not resend.') } finally { setBusy(false) }
   }
@@ -191,12 +192,12 @@ export default function LeadPopup() {
     if (otp.length < 6) { setErr('Enter all 6 digits.'); return }
     setBusy(true); setErr('')
     try {
-      const vr = await fetch('/api/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, otp }) })
+      const vr = await fetch('/api/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, otp, sid: sidRef.current }) })
       const vd = await vr.json()
       if (!vr.ok) { setErr(vd.error || 'Incorrect OTP.'); return }
 
       const ls = scoreQ(q); const lc = grade(ls)
-      await fetch('/api/enquiry', {
+      const saved = await fetch('/api/enquiry', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name, phone, email,
@@ -212,10 +213,11 @@ export default function LeadPopup() {
             q.fbExperience ? `F&B: ${q.fbExperience}` : '',
             `Source: ${q.source}`,
           ].filter(Boolean).join('\n'),
-          consent: true, company_website: '',
+          consent: true, company_website: '', verifyToken: vd.token,
           leadScore: ls, leadCategory: lc,
         }),
       })
+      if (!saved.ok) { const sd = await saved.json().catch(() => ({})); setErr(sd.error || 'We could not save your details. Please try again.'); return }
       sessionStorage.setItem('lp-done', '1')
       setStep('done')
       setTimeout(() => { document.body.style.overflow = ''; setShow(false) }, 4000)
@@ -383,7 +385,6 @@ export default function LeadPopup() {
               <p className="lp-tag">Verify your number</p>
               <h2 className="lp-title lp-title-sm">Enter the 6-digit OTP</h2>
               <p className="lp-sub">Sent to <strong>{phone}</strong>
-                {devOtp && <span className="lp-dev-hint"> (dev: {devOtp})</span>}
               </p>
               <OtpInput value={otp} onChange={v => { setOtp(v); setErr('') }} />
               {err && <p className="lp-err" role="alert">{err}</p>}
