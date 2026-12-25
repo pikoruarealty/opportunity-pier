@@ -4,7 +4,7 @@
  */
 export const site = {
   name: 'The Opportunity Pier',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:4318',
+  url: (process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === 'production' ? 'https://www.oppier.in' : 'http://localhost:4318')).replace(/\/$/, ''),
   phone: null as string | null,
   whatsapp: null as string | null,
   email: null as string | null,
