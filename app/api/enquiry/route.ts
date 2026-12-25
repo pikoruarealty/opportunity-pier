@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { appendFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { after } from 'next/server'
@@ -21,27 +22,43 @@ function limited(key: string) {
   return hits.length > LIMIT
 }
 
+type LeadIn = {
+  name: string; phone: string; email: string; interest: string; size: string; message: string
+  score: number | null; category: string | null; verified: boolean; source: string; url: string | null; ip: string; ua: string
+}
+
 /**
- * Insert into the shared leads table. If that table lacks some of our columns, those fields are
- * dropped one by one and appended to the message, so a lead is never lost to a schema difference.
+ * Save to the shared Supabase leads table. Two layouts are supported:
+ *  1. our own (project_slug, name, ...), created by supabase/migrations
+ *  2. the existing shared CRM layout (source, first_name, last_name, requirement, ip_hash, ...)
+ * Layout 2 is used automatically when the table does not have our columns.
  */
-async function saveLead(row: Record<string, unknown>) {
-  const base = typeof row.message === 'string' ? row.message : ''
-  const extras: string[] = []
-  for (let i = 0; i < 12; i++) {
-    try {
-      return await sb(leadsTable(), { method: 'POST', prefer: 'return=minimal', body: row })
-    } catch (e) {
-      const m = e instanceof Error ? e.message : ''
-      const col = /column [\w.]*?(\w+) does not exist/.exec(m)?.[1] ?? /Could not find the '(\w+)' column/.exec(m)?.[1]
-      if (!col || !(col in row)) throw e
-      const v = row[col]
-      delete row[col]
-      if (col !== 'message' && v !== null && v !== undefined && v !== '') extras.push(`${col}: ${v}`)
-      if ('message' in row) row.message = [base, ...extras].filter(Boolean).join('\n')
-    }
+async function saveLead(l: LeadIn) {
+  try {
+    return await sb(leadsTable(), {
+      method: 'POST', prefer: 'return=minimal',
+      body: {
+        project_slug: l.source, name: l.name, phone: l.phone, email: l.email || null, interest: l.interest, size: l.size || null,
+        message: l.message || null, lead_score: l.score, lead_category: l.category, phone_verified: l.verified, source_url: l.url,
+      },
+    })
+  } catch (e) {
+    if (!/42703|does not exist|PGRST204/.test(e instanceof Error ? e.message : '')) throw e
   }
-  throw new Error('leads: could not match table columns')
+  const [first, ...rest] = l.name.trim().split(/\s+/)
+  const digits = l.phone.replace(/\D/g, '')
+  const notes = [l.message, l.size && `Size needed: ${l.size}`, l.category && `Lead grade: ${l.category} (${l.score} pts)`, l.url && `Page: ${l.url}`].filter(Boolean).join('\n')
+  return sb(leadsTable(), {
+    method: 'POST', prefer: 'return=minimal',
+    body: {
+      source: l.source, first_name: first || l.name, last_name: rest.join(' ') || null,
+      email: l.email || `${digits.slice(-10)}@no-email.oppier.in`,
+      country_code: '+91', phone: digits.slice(-10), requirement: l.interest, message: notes || null,
+      verified_at: l.verified ? new Date().toISOString() : null,
+      ip_hash: createHash('sha256').update(`${l.ip}:${process.env.OTP_SECRET ?? 'oppier'}`).digest('hex'),
+      user_agent: l.ua,
+    },
+  })
 }
 
 export async function POST(req: Request) {
@@ -69,10 +86,10 @@ export async function POST(req: Request) {
   try {
     if (supabaseReady()) {
       await saveLead({
-        project_slug: process.env.LEAD_PROJECT_SLUG || 'opportunity-pier',
-        name: data.name, phone: data.phone, email: data.email || null, interest: data.interest, size: data.size || null,
-        message: data.message || null, lead_score: data.leadScore ?? null, lead_category: data.leadCategory ?? null,
-        phone_verified: phoneVerified, source_url: req.headers.get('referer')?.slice(0, 300) ?? null,
+        name: data.name, phone: data.phone, email: data.email || '', interest: data.interest, size: data.size || '', message: data.message || '',
+        score: data.leadScore ?? null, category: data.leadCategory ?? null, verified: phoneVerified,
+        source: process.env.LEAD_PROJECT_SLUG || 'opportunity-pier', url: req.headers.get('referer')?.slice(0, 300) ?? null,
+        ip: req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'local', ua: (req.headers.get('user-agent') ?? '').slice(0, 300),
       })
     } else if (hook) {
       const res = await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(record), signal: AbortSignal.timeout(8000) })
