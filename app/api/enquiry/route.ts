@@ -21,6 +21,29 @@ function limited(key: string) {
   return hits.length > LIMIT
 }
 
+/**
+ * Insert into the shared leads table. If that table lacks some of our columns, those fields are
+ * dropped one by one and appended to the message, so a lead is never lost to a schema difference.
+ */
+async function saveLead(row: Record<string, unknown>) {
+  const base = typeof row.message === 'string' ? row.message : ''
+  const extras: string[] = []
+  for (let i = 0; i < 12; i++) {
+    try {
+      return await sb(leadsTable(), { method: 'POST', prefer: 'return=minimal', body: row })
+    } catch (e) {
+      const m = e instanceof Error ? e.message : ''
+      const col = /column [\w.]*?(\w+) does not exist/.exec(m)?.[1] ?? /Could not find the '(\w+)' column/.exec(m)?.[1]
+      if (!col || !(col in row)) throw e
+      const v = row[col]
+      delete row[col]
+      if (col !== 'message' && v !== null && v !== undefined && v !== '') extras.push(`${col}: ${v}`)
+      if ('message' in row) row.message = [base, ...extras].filter(Boolean).join('\n')
+    }
+  }
+  throw new Error('leads: could not match table columns')
+}
+
 export async function POST(req: Request) {
   const raw = await req.text()
   if (raw.length > 10_000) return Response.json({ error: 'That message is too long.' }, { status: 413 })
@@ -45,15 +68,11 @@ export async function POST(req: Request) {
   const { ENQUIRY_WEBHOOK_URL: hook, ENQUIRY_FILE: file } = process.env
   try {
     if (supabaseReady()) {
-      await sb(leadsTable(), {
-        method: 'POST',
-        prefer: 'return=minimal',
-        body: {
-          project_slug: process.env.LEAD_PROJECT_SLUG || 'opportunity-pier',
-          name: data.name, phone: data.phone, email: data.email || null, interest: data.interest, size: data.size || null,
-          message: data.message || null, lead_score: data.leadScore ?? null, lead_category: data.leadCategory ?? null,
-          phone_verified: phoneVerified, source_url: req.headers.get('referer')?.slice(0, 300) ?? null,
-        },
+      await saveLead({
+        project_slug: process.env.LEAD_PROJECT_SLUG || 'opportunity-pier',
+        name: data.name, phone: data.phone, email: data.email || null, interest: data.interest, size: data.size || null,
+        message: data.message || null, lead_score: data.leadScore ?? null, lead_category: data.leadCategory ?? null,
+        phone_verified: phoneVerified, source_url: req.headers.get('referer')?.slice(0, 300) ?? null,
       })
     } else if (hook) {
       const res = await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(record), signal: AbortSignal.timeout(8000) })
