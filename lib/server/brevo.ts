@@ -42,6 +42,19 @@ export async function notifyTeam(lead: Enquiry & { phoneVerified: boolean }) {
 export async function thankLead(lead: Enquiry) {
   if (!lead.email) return
   const first = esc(lead.name.split(' ')[0])
-  const html = `<div style="font:16px/1.6 Georgia,serif;color:#06241f;max-width:560px"><p>Dear ${first},</p><p>Thank you for your interest in The Opportunity Pier on the Sabarmati Riverfront. We have received your enquiry about ${esc(lead.interest.toLowerCase())}.</p><p>Our team will call you shortly with availability, floor plans and a time to visit the site.</p><p>Warm regards,<br/>The Opportunity Pier team</p></div>`
-  await send({ to: [{ email: lead.email, name: lead.name }], subject: 'Thank you for your enquiry, The Opportunity Pier', htmlContent: html })
+  const interest = esc(lead.interest.toLowerCase())
+  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f5f1ea">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f1ea;padding:32px 12px"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff">
+<tr><td style="background:#06241f;padding:30px 36px;text-align:center"><div style="font:600 13px/1 Georgia,serif;letter-spacing:.28em;color:#d9b45f;text-transform:uppercase">The Opportunity Pier</div><div style="font:12px/1 Arial,sans-serif;letter-spacing:.18em;color:#c6d3cd;margin-top:10px;text-transform:uppercase">Sabarmati Riverfront, Ahmedabad</div></td></tr>
+<tr><td style="padding:40px 36px 8px;font:17px/1.7 Georgia,serif;color:#06241f">
+<p style="margin:0 0 18px;font-size:26px;line-height:1.25">Dear ${first},</p>
+<p style="margin:0 0 16px">Thank you for your interest in The Opportunity Pier. We have received your enquiry about <b>${interest}</b>.</p>
+<p style="margin:0 0 16px">Our team will call you shortly with availability, floor plans and a convenient time to visit the site.</p>
+</td></tr>
+<tr><td style="padding:8px 36px 36px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #d9b45f"><tr><td style="padding-top:20px;font:15px/1.6 Georgia,serif;color:#26403a">Warm regards,<br/><b style="color:#06241f">The Opportunity Pier team</b></td></tr></table></td></tr>
+<tr><td style="background:#06241f;padding:20px 36px;text-align:center;font:12px/1.6 Arial,sans-serif;color:#c6d3cd">Grade A offices, high-street retail and terrace dining in a 130-metre riverfront tower.<br/>Images are architectural representations. Details are indicative.</td></tr>
+</table></td></tr></table></body></html>`
+  const text = `Dear ${lead.name.split(' ')[0]},\n\nThank you for your interest in The Opportunity Pier. We have received your enquiry about ${lead.interest.toLowerCase()}.\n\nOur team will call you shortly with availability, floor plans and a time to visit the site.\n\nWarm regards,\nThe Opportunity Pier team`
+  await send({ to: [{ email: lead.email, name: lead.name }], subject: 'Thank you for your enquiry, The Opportunity Pier', htmlContent: html, textContent: text })
 }
