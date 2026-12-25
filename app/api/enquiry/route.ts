@@ -47,11 +47,11 @@ async function saveLead(l: LeadIn) {
   }
   const [first, ...rest] = l.name.trim().split(/\s+/)
   const digits = l.phone.replace(/\D/g, '')
-  const notes = [l.message, l.size && `Size needed: ${l.size}`, l.category && `Lead grade: ${l.category} (${l.score} pts)`, l.url && `Page: ${l.url}`].filter(Boolean).join('\n')
+  const notes = [`Project: The Opportunity Pier (${l.source})`, l.message, l.size && `Size needed: ${l.size}`, l.category && `Lead grade: ${l.category} (${l.score} pts)`, l.url && `Page: ${l.url}`].filter(Boolean).join('\n')
   return sb(leadsTable(), {
     method: 'POST', prefer: 'return=minimal',
     body: {
-      source: process.env.LEAD_SOURCE || l.source, first_name: first || l.name, last_name: rest.join(' ') || null,
+      source: process.env.LEAD_SOURCE || (l.verified ? 'OTP access form' : 'Website contact form'), first_name: first || l.name, last_name: rest.join(' ') || null,
       email: l.email || `${digits.slice(-10)}@no-email.oppier.in`,
       country_code: '+91', phone: digits.slice(-10), requirement: l.interest, message: notes || null,
       verified_at: l.verified ? new Date().toISOString() : null,
