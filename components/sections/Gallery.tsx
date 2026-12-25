@@ -17,6 +17,7 @@ export default function Gallery() {
   return (
     <section id="gallery" className="gallery light">
       <div className="wrap">
+        <p className="eyebrow">Gallery</p>
         <h2 data-lines>The building, up close.</h2>
         <ul className="tiles">
           {gallery.map((i, k) => (

@@ -24,6 +24,7 @@ export default function Spaces() {
   return (
     <section id="spaces" className="spaces">
       <div className="wrap">
+        <p className="eyebrow">Spaces</p>
         <h2 data-lines>Find your floor.</h2>
         <div className="spaces-grid">
           <figure className="stack">

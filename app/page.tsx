@@ -4,6 +4,7 @@ import Motion from '@/components/Motion'
 import Marquee from '@/components/Marquee'
 import LeadPopup from '@/components/LeadPopupLazy'
 import SmoothScroll from '@/components/SmoothScroll'
+import StickyCta from '@/components/StickyCta'
 import OrbClient from '@/components/sections/OrbClient'
 import { Project, River, Amenities, Developers, Faq, Footer } from '@/components/sections/Static'
 import Facade from '@/components/sections/Facade'
@@ -47,6 +48,7 @@ export default function Page() {
         <Enquire />
       </main>
       <Footer />
+      <StickyCta />
       <SmoothScroll />
       <Motion />
       <LeadPopup />

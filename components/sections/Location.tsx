@@ -14,7 +14,7 @@ export default function Location() {
     <section id="location" className="location">
       <div className="wrap">
         <div className="location-head">
-          <h2 data-lines>In the middle of the city, on the edge of the water.</h2>
+          <div><p className="eyebrow">Location</p><h2 data-lines>In the middle of the city, on the edge of the water.</h2></div>
           <p>The Pier sits in Ahmedabad’s central business district, with metro, rail and bus connections close by.</p>
         </div>
         <div className="filters" role="group" aria-label="Show distances to">

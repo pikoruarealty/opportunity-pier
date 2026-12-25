@@ -18,7 +18,7 @@ export async function GET() {
       try { await sb(`${table}?select=id&limit=1`); out[name] = 'ok' }
       catch (e) {
         const m = e instanceof Error ? e.message : ''
-        out[name] = /404|42P01|PGRST205|does not exist/.test(m) ? 'missing: run the SQL migration'
+        out[name] = /404|42P01|PGRST205|does not exist/.test(m) ? (table === 'otp_sessions' ? 'missing (optional: OTP still works without it)' : 'missing: run the SQL migration')
           : /401|403|JWT|Invalid API key/i.test(m) ? 'rejected: wrong SUPABASE_URL or service_role key'
           : 'error'
       }

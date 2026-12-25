@@ -6,6 +6,7 @@ import { site } from '@/lib/site'
 export function Project() {
   return (
     <section id="project" className="project wrap">
+      <p className="eyebrow">The project</p>
       <h2 data-lines className="statement">Offices, high-street retail and terrace dining, gathered in a single tower on the Sabarmati Riverfront.</h2>
       <div className="project-body">
         <p data-reveal>The Opportunity Pier is a Grade A commercial development for businesses that need room: individual offices, corporate floors that stay on one level, shops along the street and restaurants at the top.</p>
@@ -28,7 +29,7 @@ export function River() {
         <figcaption>Concept interior. View shown for illustration.</figcaption>
       </figure>
       <div className="wrap river-copy">
-        <h2 id="river-h" data-lines>The river is on every floor.</h2>
+        <div><p className="eyebrow">The riverfront</p><h2 id="river-h" data-lines>The river is on every floor.</h2></div>
         <div>
           <p data-reveal>The building stands directly on the waterfront, and every level overlooks the Sabarmati, up to the restaurants on the 17th floor.</p>
           <p data-reveal>Around it, the riverfront runs for 11.25 km through the city, with landscaped open spaces, sports infrastructure and event venues that draw visitors through the year.</p>
@@ -42,6 +43,7 @@ export function Amenities() {
   return (
     <section id="amenities" className="amenities light">
       <div className="wrap">
+        <p className="eyebrow">Amenities</p>
         <h2 data-lines>Built to run a full working day.</h2>
         <div className="spec">
           {amenities.map((g) => (
@@ -60,6 +62,7 @@ export function Developers() {
   return (
     <section id="developers" className="developers light">
       <div className="wrap">
+        <p className="eyebrow">Developers</p>
         <h2 data-lines>Two developers, one address.</h2>
         <div className="dev-pair">
           <article data-reveal>
