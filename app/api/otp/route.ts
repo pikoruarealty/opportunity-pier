@@ -30,7 +30,13 @@ const missingTable = (e: unknown) => /404|42P01|PGRST205|PGRST204|does not exist
 
 export async function POST(req: NextRequest) {
   try {
-    const { phone, otp, sid } = await req.json()
+    let body: { phone?: unknown; otp?: unknown; sid?: unknown }
+    try {
+      body = await req.json()
+    } catch {
+      return fail('The OTP request could not be read.')
+    }
+    const { phone, otp, sid } = body
     const p = tenDigits(String(phone ?? ''))
     if (!/^[6-9]\d{9}$/.test(p)) return fail('Enter a valid 10-digit mobile number.')
     if (!apiKey()) return fail('OTP is not set up yet. Please try again later.', 503)
@@ -64,7 +70,13 @@ export async function POST(req: NextRequest) {
         onWrong = () => { if (wrong.size > 5000) wrong.clear(); wrong.set(s.id, (wrong.get(s.id) ?? 0) + 1) }
         onRight = () => { wrong.delete(s.id) }
       }
-      const r = await fetch(tf(`SMS/VERIFY/${twoFactorSession}/${encodeURIComponent(String(otp).trim())}`), { signal: AbortSignal.timeout(8000) })
+      let r: Response
+      try {
+        r = await fetch(tf(`SMS/VERIFY/${twoFactorSession}/${encodeURIComponent(String(otp).trim())}`), { signal: AbortSignal.timeout(8000) })
+      } catch (e) {
+        console.error('[otp] verify provider unreachable', e instanceof Error ? e.message : e)
+        return fail('The OTP provider is temporarily unavailable. Please try again shortly.', 502)
+      }
       const d = await r.json().catch(() => ({}))
       if (d.Status !== 'Success') { await onWrong(); return fail('Incorrect OTP. Check the code and try again.') }
       await onRight()
@@ -85,7 +97,13 @@ export async function POST(req: NextRequest) {
       }
     }
     const tpl = process.env.TWOFACTOR_TEMPLATE
-    const r = await fetch(tf(`SMS/${p}/AUTOGEN${tpl ? `/${encodeURIComponent(tpl)}` : ''}`), { signal: AbortSignal.timeout(10_000) })
+    let r: Response
+    try {
+      r = await fetch(tf(`SMS/${p}/AUTOGEN${tpl ? `/${encodeURIComponent(tpl)}` : ''}`), { signal: AbortSignal.timeout(10_000) })
+    } catch (e) {
+      console.error('[otp] send provider unreachable', e instanceof Error ? e.message : e)
+      return fail('The OTP provider is temporarily unavailable. Please try again shortly.', 502)
+    }
     const d = await r.json().catch(() => ({}))
     if (d.Status !== 'Success' || !d.Details) { console.error('[otp] 2factor', JSON.stringify(d).slice(0, 200)); return fail('We could not send the OTP. Check the number and try again.', 502) }
     if (useDb) {

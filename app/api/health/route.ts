@@ -24,6 +24,10 @@ export async function GET() {
       }
     }
   }
+  if (supabaseReady() && out.leadsTable === 'ok') {
+    try { await sb(`${leadsTable()}?select=project_slug,name,phone,email,interest,size,message,lead_score,lead_category,phone_verified,source_url&limit=1`); out.leadsColumns = 'ok' }
+    catch (e) { out.leadsColumns = (e instanceof Error ? e.message : 'error').replace(/^supabase /, '').slice(0, 220) }
+  }
   if (env.BREVO_API_KEY || env.BREVO_API) {
     try {
       const r = await fetch('https://api.brevo.com/v3/account', { headers: { 'api-key': (env.BREVO_API_KEY || env.BREVO_API)!, accept: 'application/json' }, signal: AbortSignal.timeout(8000) })
