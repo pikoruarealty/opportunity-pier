@@ -51,7 +51,7 @@ async function saveLead(l: LeadIn) {
   return sb(leadsTable(), {
     method: 'POST', prefer: 'return=minimal',
     body: {
-      source: l.source, first_name: first || l.name, last_name: rest.join(' ') || null,
+      source: process.env.LEAD_SOURCE || l.source, first_name: first || l.name, last_name: rest.join(' ') || null,
       email: l.email || `${digits.slice(-10)}@no-email.oppier.in`,
       country_code: '+91', phone: digits.slice(-10), requirement: l.interest, message: notes || null,
       verified_at: l.verified ? new Date().toISOString() : null,
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
     }
   } catch (e) {
     console.error('[enquiry]', e instanceof Error ? e.message : e)
-    return Response.json({ error: 'Your enquiry was not sent because our inbox is unavailable. Your details are still here, so try again shortly.', detail: (e instanceof Error ? e.message : '').slice(-320) /* TEMP DEBUG */ }, { status: 503 })
+    return Response.json({ error: 'Your enquiry was not sent because our inbox is unavailable. Your details are still here, so try again shortly.' }, { status: 503 })
   }
   // Emails never hold up or fail the enquiry: the lead is already saved.
   after(async () => {
