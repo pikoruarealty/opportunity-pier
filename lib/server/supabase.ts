@@ -1,6 +1,6 @@
 /** Minimal Supabase REST client (service role, server only). */
-const base = () => (process.env.SUPABASE_URL ?? '').replace(/\/$/, '')
-const key = () => process.env.SUPABASE_SERVICE_ROLE_KEY ?? ''
+const base = () => (process.env.SUPABASE_URL ?? '').trim().replace(/\/(rest\/v1)?\/?$/, '')
+const key = () => (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim()
 
 export const supabaseReady = () => Boolean(base() && key())
 export const leadsTable = () => process.env.SUPABASE_LEADS_TABLE || 'leads'
@@ -10,7 +10,8 @@ export async function sb<T = unknown>(path: string, init: { method?: string; bod
     method: init.method ?? 'GET',
     headers: {
       apikey: key(),
-      authorization: `Bearer ${key()}`,
+      // New-style sb_secret_ keys are not JWTs and must go in apikey only.
+      ...(key().startsWith('eyJ') ? { authorization: `Bearer ${key()}` } : {}),
       'content-type': 'application/json',
       ...(init.prefer ? { prefer: init.prefer } : {}),
     },
