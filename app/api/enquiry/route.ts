@@ -102,7 +102,7 @@ export async function POST(req: Request) {
     }
   } catch (e) {
     console.error('[enquiry]', e instanceof Error ? e.message : e)
-    return Response.json({ error: 'Your enquiry was not sent because our inbox is unavailable. Your details are still here, so try again shortly.', detail: (e instanceof Error ? e.message : '').slice(0, 240) /* TEMP DEBUG */ }, { status: 503 })
+    return Response.json({ error: 'Your enquiry was not sent because our inbox is unavailable. Your details are still here, so try again shortly.', detail: (e instanceof Error ? e.message : '').slice(-320) /* TEMP DEBUG */ }, { status: 503 })
   }
   // Emails never hold up or fail the enquiry: the lead is already saved.
   after(async () => {
