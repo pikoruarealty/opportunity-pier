@@ -19,7 +19,7 @@ export async function sb<T = unknown>(path: string, init: { method?: string; bod
     signal: AbortSignal.timeout(8000),
     cache: 'no-store',
   })
-  if (!res.ok) throw new Error(`supabase ${res.status}: ${(await res.text()).slice(0, 200)}`)
+  if (!res.ok) throw new Error(`supabase ${res.status}: ${(await res.text()).slice(0, 700)}`)
   const text = await res.text()
   return (text ? JSON.parse(text) : null) as T
 }
