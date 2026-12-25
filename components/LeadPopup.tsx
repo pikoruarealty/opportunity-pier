@@ -127,11 +127,36 @@ export default function LeadPopup() {
   const [err, setErr]       = useState('')
   const nameRef             = useRef<HTMLInputElement>(null)
 
+  const card = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
-    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('lp-done')) return
-    const t = setTimeout(() => setShow(true), 15000)
-    return () => clearTimeout(t)
+    const done = () => { try { const t = Number(localStorage.getItem('lp-done')); return t > 0 && Date.now() - t < 30 * 864e5 } catch { return false } }
+    if (done()) return
+    const t = setTimeout(() => { if (!done()) setShow(true) }, 12000)
+    const sent = () => { clearTimeout(t); setShow(false) }
+    addEventListener('enquiry-sent', sent)
+    return () => { clearTimeout(t); removeEventListener('enquiry-sent', sent) }
   }, [])
+
+  /* The popup is required: keep keyboard focus inside it. */
+  useEffect(() => {
+    if (!show) return
+    const el = card.current
+    const focusables = () => Array.from(el?.querySelectorAll<HTMLElement>('button:not([disabled]), input, select, textarea, a[href]') ?? [])
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return
+      const f = focusables(); if (!f.length) return
+      const first = f[0], last = f[f.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [show])
+
+  useEffect(() => {
+    if (show && step !== 'contact') setTimeout(() => card.current?.querySelector<HTMLElement>('.lp-title')?.focus(), 60)
+  }, [show, step])
 
   useEffect(() => {
     if (!show) return
@@ -218,27 +243,25 @@ export default function LeadPopup() {
         }),
       })
       if (!saved.ok) { const sd = await saved.json().catch(() => ({})); setErr(sd.error || 'We could not save your details. Please try again.'); return }
-      sessionStorage.setItem('lp-done', '1')
+      try { localStorage.setItem('lp-done', String(Date.now())) } catch { /* private mode */ }
       setStep('done')
-      setTimeout(() => { document.body.style.overflow = ''; setShow(false) }, 4000)
+      setTimeout(() => { document.body.style.overflow = ''; setShow(false) }, 9000)
     } catch { setErr('Something went wrong.') } finally { setBusy(false) }
   }
 
   if (!show) return null
 
   const stepIdx = FLOW.indexOf(step)
-  const ls = scoreQ(q); const lc = grade(ls)
-  const badgeCls = { Hot: 'hot', Warm: 'warm', Nurture: 'nurture', Exploratory: 'exp' }[lc]
 
   return (
     <div className="lp-backdrop" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="lp-title">
-      <div className="lp-card lp-card-smart">
+      <div className="lp-card lp-card-smart" ref={card}>
 
         {/* Top brand bar */}
         <div className="lp-topbar">
-          <span className="lp-topbar-dot" /><span>The Opportunity Pier · Ahmedabad</span>
-          <span className="lp-topbar-live">● Available Now</span>
-          <button className="lp-close" type="button" aria-label="Close lead popup" onClick={() => setShow(false)}>×</button>
+          <img src="/brand/emblem-gold.svg" width={22} height={22} alt="" />
+          <span className="lp-topbar-name">The Opportunity Pier</span>
+          <span className="lp-topbar-loc">Sabarmati Riverfront, Ahmedabad</span>
         </div>
 
         {/* Progress */}
@@ -250,7 +273,7 @@ export default function LeadPopup() {
           {step === 'q1' && (
             <div className="lp-step lp-step-enter">
               <p className="lp-qnum">Question 1 of 5</p>
-              <h2 id="lp-title" className="lp-title">What type of space are you looking for?</h2>
+              <h2 id="lp-title" className="lp-title" tabIndex={-1}>What type of space are you looking for?</h2>
               <Chips opts={['Office', 'Showroom', 'Rooftop Café']} val={q.propertyType}
                 set={v => { qset('propertyType')(v); qset('budget')('') }} />
               <div className="lp-nav">
@@ -263,7 +286,7 @@ export default function LeadPopup() {
           {step === 'q2' && (
             <div className="lp-step lp-step-enter">
               <p className="lp-qnum">Question 2 of 5</p>
-              <h2 className="lp-title">Are you looking to buy or lease?</h2>
+              <h2 className="lp-title" tabIndex={-1}>Are you looking to buy or lease?</h2>
               <Chips opts={['Buy', 'Lease', 'Open to both']} val={q.transaction}
                 set={v => { qset('transaction')(v); qset('budget')('') }} />
               {q.propertyType === 'Office' && (
@@ -289,7 +312,7 @@ export default function LeadPopup() {
           {step === 'q3' && (
             <div className="lp-step lp-step-enter">
               <p className="lp-qnum">Question 3 of 5</p>
-              <h2 className="lp-title">What is your {q.transaction === 'Lease' ? 'monthly rental' : 'investment'} budget?</h2>
+              <h2 className="lp-title" tabIndex={-1}>What is your {q.transaction === 'Lease' ? 'monthly rental' : 'investment'} budget?</h2>
               <Chips opts={budgetOpts} val={q.budget} set={qset('budget')} />
               <div className="lp-cond">
                 <p className="lp-cond-label">Approximate area needed?</p>
@@ -307,7 +330,7 @@ export default function LeadPopup() {
           {step === 'q4' && (
             <div className="lp-step lp-step-enter">
               <p className="lp-qnum">Question 4 of 5</p>
-              <h2 className="lp-title">What is your purpose?</h2>
+              <h2 className="lp-title" tabIndex={-1}>What is your purpose?</h2>
               <Chips
                 opts={['Own business use', 'Expanding existing business', 'Investment / Rental income', 'Company / Client representative', 'Just exploring']}
                 val={q.purpose} set={qset('purpose')} />
@@ -327,7 +350,7 @@ export default function LeadPopup() {
           {step === 'q5' && (
             <div className="lp-step lp-step-enter">
               <p className="lp-qnum">Question 5 of 5</p>
-              <h2 className="lp-title">A couple more quick questions</h2>
+              <h2 className="lp-title" tabIndex={-1}>A couple more quick questions</h2>
               <div className="lp-cond" style={{ marginTop: 0 }}>
                 <p className="lp-cond-label">Are you the final decision-maker?</p>
                 <Chips opts={['Yes, I decide alone', 'Joint decision', 'Researching for someone else']} val={q.decision} set={qset('decision')} />
@@ -407,15 +430,14 @@ export default function LeadPopup() {
                   <path className="lp-check-tick" d="M14 27l8 8 16-16" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
-              <h2 className="lp-title">Enquiry received!</h2>
-              <p className="lp-sub">
-                {lc === 'Hot' || lc === 'Warm'
-                  ? 'Our property consultant will call you shortly with floor plans and live availability.'
-                  : 'Our team will reach you with everything you need about The Opportunity Pier.'}
-              </p>
-              <div className={`lp-lead-badge lp-badge-${badgeCls}`}>
-                <span className="lp-badge-dot" />{lc} lead · {ls}/100
-              </div>
+              <h2 className="lp-title" tabIndex={-1}>Thank you, {name.trim().split(' ')[0]}.</h2>
+              <p className="lp-sub lp-done-sub">Your number is verified and your enquiry is with our team.</p>
+              <ol className="lp-next">
+                <li><span>1</span>A property consultant calls you on the number you verified.</li>
+                <li><span>2</span>We share floor plans, availability and pricing for your space.</li>
+                <li><span>3</span>We arrange a visit to the site at a time that suits you.</li>
+              </ol>
+              <button className="lp-btn" type="button" onClick={() => { document.body.style.overflow = ''; setShow(false) }}>Continue to the website →</button>
             </div>
           )}
 

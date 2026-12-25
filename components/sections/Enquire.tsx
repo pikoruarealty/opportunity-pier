@@ -41,7 +41,7 @@ export default function Enquire() {
     try {
       const res = await fetch('/api/enquiry', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
       const out = await res.json()
-      if (res.ok) return setState('sent')
+      if (res.ok) { try { localStorage.setItem('lp-done', String(Date.now())) } catch { /* private mode */ } dispatchEvent(new Event('enquiry-sent')); return setState('sent') }
       if (out.errors) { setErrors(out.errors); focusFirst(out.errors) }
       setProblem(out.error ?? '')
     } catch {
