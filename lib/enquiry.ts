@@ -12,7 +12,7 @@ export function validateEnquiry(input: Record<string, unknown>): { data?: Enquir
   const name = str('name', 100), phone = str('phone', 24), email = str('email', 160)
   const size = str('size', 60), message = str('message', 4000)
   const rawInterest = str('interest', 60)
-  const interest = (interests as readonly string[]).includes(rawInterest) ? rawInterest : 'Offices'
+  const interest = (interests as readonly string[]).includes(rawInterest) ? rawInterest : 'Not sure yet'
   const errors: EnquiryErrors = {}
   const digits = phone.replace(/\D/g, '')
   if (name.length < 2) errors.name = 'Enter your name.'

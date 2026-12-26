@@ -17,40 +17,16 @@ const BUDGETS: Record<string, Record<string, string[]>> = {
   },
 }
 
+/* The enquiry API and CRM only know the website form's interest names. */
+const INTEREST: Record<string, string> = { Office: 'Office spaces', Showroom: 'High-street retail', 'Rooftop Café': 'Terrace dining' }
+
 const DEFAULT_BUDGET = ['Below ₹1 Cr', '₹1 Cr – ₹3 Cr', '₹3 Cr – ₹6 Cr', '₹6 Cr+', 'Flexible / TBD']
 
 type Qual = {
   propertyType: string; transaction: string; budget: string; area: string
-  purpose: string; timeline: string; decision: string; siteVisit: string
-  employees: string; fbExperience: string; source: string
+  employees: string; fbExperience: string
 }
-const EMPTY: Qual = { propertyType: '', transaction: '', budget: '', area: '', purpose: '', timeline: '', decision: '', siteVisit: '', employees: '', fbExperience: '', source: '' }
-
-function scoreQ(q: Qual): number {
-  let s = 0
-  if (q.timeline === 'Within 15 days') s += 25
-  else if (q.timeline === 'Within 1 month') s += 20
-  else if (q.timeline === 'Within 3 months') s += 14
-  else if (q.timeline === 'Within 6 months') s += 7
-  if (q.budget) s += 25
-  if (q.purpose === 'Own business use' || q.purpose === 'Expanding existing business') s += 20
-  else if (q.purpose === 'Company / Client representative') s += 18
-  else if (q.purpose === 'Investment / Rental income') s += 14
-  else if (q.purpose) s += 5
-  if (q.decision === 'Yes, I decide alone') s += 15
-  else if (q.decision === 'Joint decision') s += 10
-  else if (q.decision === 'Researching for someone else') s += 6
-  if (q.propertyType && q.transaction) s += 15
-  else if (q.propertyType) s += 7
-  return Math.min(100, s)
-}
-
-function grade(s: number) {
-  if (s >= 75) return 'Hot'
-  if (s >= 50) return 'Warm'
-  if (s >= 25) return 'Nurture'
-  return 'Exploratory'
-}
+const EMPTY: Qual = { propertyType: '', transaction: '', budget: '', area: '', employees: '', fbExperience: '' }
 
 /* ─── Chip group ─── */
 function Chips({ opts, val, set }: { opts: string[]; val: string; set: (v: string) => void }) {
@@ -110,8 +86,8 @@ function Bar({ step, total }: { step: number; total: number }) {
 }
 
 /* ─── Main ─── */
-type Step = 'q1' | 'q2' | 'q3' | 'q4' | 'q5' | 'contact' | 'otp' | 'done'
-const FLOW: Step[] = ['q1', 'q2', 'q3', 'q4', 'q5', 'contact', 'otp', 'done']
+type Step = 'q1' | 'q2' | 'q3' | 'contact' | 'otp' | 'done'
+const FLOW: Step[] = ['q1', 'q2', 'q3', 'contact', 'otp', 'done']
 
 export default function LeadPopup() {
   const [show, setShow]     = useState(false)
@@ -122,6 +98,7 @@ export default function LeadPopup() {
   const [email, setEmail]   = useState('')
   const [otp, setOtp]       = useState('')
   const sidRef = useRef('')
+  const verified = useRef<{ phone: string; token: string; at: number } | null>(null)
   const [resend, setResend] = useState(0)
   const [busy, setBusy]     = useState(false)
   const [err, setErr]       = useState('')
@@ -217,29 +194,28 @@ export default function LeadPopup() {
     if (otp.length < 6) { setErr('Enter all 6 digits.'); return }
     setBusy(true); setErr('')
     try {
-      const vr = await fetch('/api/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, otp, sid: sidRef.current }) })
-      const vd = await vr.json()
-      if (!vr.ok) { setErr(vd.error || 'Incorrect OTP.'); return }
+      // An OTP works only once, so if saving failed, a retry reuses the proof (valid 30 min) instead of verifying again.
+      let proof = verified.current
+      if (!proof || proof.phone !== phone || Date.now() - proof.at > 25 * 60_000) {
+        const vr = await fetch('/api/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, otp, sid: sidRef.current }) })
+        const vd = await vr.json()
+        if (!vr.ok) { setErr(vd.error || 'Incorrect OTP.'); return }
+        proof = verified.current = { phone, token: vd.token, at: Date.now() }
+      }
 
-      const ls = scoreQ(q); const lc = grade(ls)
       const saved = await fetch('/api/enquiry', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name, phone, email,
-          interest: q.propertyType || 'Offices',
+          interest: INTEREST[q.propertyType] ?? 'Not sure yet',
           size: q.area || '',
           message: [
-            `[Qualification — ${lc} / ${ls}pts]`,
             `Space: ${q.propertyType}`, `Transaction: ${q.transaction}`,
             `Budget: ${q.budget}`, `Area: ${q.area}`,
-            `Purpose: ${q.purpose}`, `Timeline: ${q.timeline}`,
-            `Decision: ${q.decision}`, `Site visit: ${q.siteVisit}`,
             q.employees ? `Employees: ${q.employees}` : '',
             q.fbExperience ? `F&B: ${q.fbExperience}` : '',
-            `Source: ${q.source}`,
           ].filter(Boolean).join('\n'),
-          consent: true, company_website: '', verifyToken: vd.token,
-          leadScore: ls, leadCategory: lc,
+          consent: true, company_website: '', verifyToken: proof.token,
         }),
       })
       if (!saved.ok) { const sd = await saved.json().catch(() => ({})); setErr(sd.error || 'We could not save your details. Please try again.'); return }
@@ -272,7 +248,7 @@ export default function LeadPopup() {
           {/* Q1 — Property type */}
           {step === 'q1' && (
             <div className="lp-step lp-step-enter">
-              <p className="lp-qnum">Question 1 of 5</p>
+              <p className="lp-qnum">Question 1 of 3</p>
               <h2 id="lp-title" className="lp-title" tabIndex={-1}>What type of space are you looking for?</h2>
               <Chips opts={['Office', 'Showroom', 'Rooftop Café']} val={q.propertyType}
                 set={v => { qset('propertyType')(v); qset('budget')('') }} />
@@ -285,7 +261,7 @@ export default function LeadPopup() {
           {/* Q2 — Buy / Lease + conditional */}
           {step === 'q2' && (
             <div className="lp-step lp-step-enter">
-              <p className="lp-qnum">Question 2 of 5</p>
+              <p className="lp-qnum">Question 2 of 3</p>
               <h2 className="lp-title" tabIndex={-1}>Are you looking to buy or lease?</h2>
               <Chips opts={['Buy', 'Lease', 'Open to both']} val={q.transaction}
                 set={v => { qset('transaction')(v); qset('budget')('') }} />
@@ -311,7 +287,7 @@ export default function LeadPopup() {
           {/* Q3 — Budget + Area */}
           {step === 'q3' && (
             <div className="lp-step lp-step-enter">
-              <p className="lp-qnum">Question 3 of 5</p>
+              <p className="lp-qnum">Question 3 of 3</p>
               <h2 className="lp-title" tabIndex={-1}>What is your {q.transaction === 'Lease' ? 'monthly rental' : 'investment'} budget?</h2>
               <Chips opts={budgetOpts} val={q.budget} set={qset('budget')} />
               <div className="lp-cond">
@@ -321,51 +297,7 @@ export default function LeadPopup() {
               </div>
               <div className="lp-nav">
                 <button className="lp-back" type="button" onClick={back}>← Back</button>
-                <button className="lp-btn lp-btn-sm" type="button" disabled={!q.budget} onClick={next}>Next →</button>
-              </div>
-            </div>
-          )}
-
-          {/* Q4 — Purpose + Timeline */}
-          {step === 'q4' && (
-            <div className="lp-step lp-step-enter">
-              <p className="lp-qnum">Question 4 of 5</p>
-              <h2 className="lp-title" tabIndex={-1}>What is your purpose?</h2>
-              <Chips
-                opts={['Own business use', 'Expanding existing business', 'Investment / Rental income', 'Company / Client representative', 'Just exploring']}
-                val={q.purpose} set={qset('purpose')} />
-              <div className="lp-cond">
-                <p className="lp-cond-label">When are you planning to decide?</p>
-                <Chips opts={['Within 15 days', 'Within 1 month', 'Within 3 months', 'Within 6 months', 'Just exploring']}
-                  val={q.timeline} set={qset('timeline')} />
-              </div>
-              <div className="lp-nav">
-                <button className="lp-back" type="button" onClick={back}>← Back</button>
-                <button className="lp-btn lp-btn-sm" type="button" disabled={!q.purpose || !q.timeline} onClick={next}>Next →</button>
-              </div>
-            </div>
-          )}
-
-          {/* Q5 — Decision + Site visit + Source */}
-          {step === 'q5' && (
-            <div className="lp-step lp-step-enter">
-              <p className="lp-qnum">Question 5 of 5</p>
-              <h2 className="lp-title" tabIndex={-1}>A couple more quick questions</h2>
-              <div className="lp-cond" style={{ marginTop: 0 }}>
-                <p className="lp-cond-label">Are you the final decision-maker?</p>
-                <Chips opts={['Yes, I decide alone', 'Joint decision', 'Researching for someone else']} val={q.decision} set={qset('decision')} />
-              </div>
-              <div className="lp-cond">
-                <p className="lp-cond-label">Would you like a site visit?</p>
-                <Chips opts={['Yes — this week', 'Yes — within 15 days', 'Later', 'Not right now']} val={q.siteVisit} set={qset('siteVisit')} />
-              </div>
-              <div className="lp-cond">
-                <p className="lp-cond-label">How did you find us?</p>
-                <Chips opts={['Google', 'Instagram / Facebook', 'Referral', 'Hoarding / Offline', 'Other']} val={q.source} set={qset('source')} />
-              </div>
-              <div className="lp-nav">
-                <button className="lp-back" type="button" onClick={back}>← Back</button>
-                <button className="lp-btn lp-btn-sm" type="button" disabled={!q.decision} onClick={next}>Enter Details →</button>
+                <button className="lp-btn lp-btn-sm" type="button" disabled={!q.budget} onClick={next}>Enter Details →</button>
               </div>
             </div>
           )}

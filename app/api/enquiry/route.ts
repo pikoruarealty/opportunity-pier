@@ -102,7 +102,9 @@ export async function POST(req: Request) {
     }
   } catch (e) {
     console.error('[enquiry]', e instanceof Error ? e.message : e)
-    return Response.json({ error: 'Your enquiry was not sent because our inbox is unavailable. Your details are still here, so try again shortly.' }, { status: 503 })
+    // Only the database error code reaches the visitor, so a screenshot is enough to find the cause.
+    const ref = /"code":"(\w+)"/.exec(e instanceof Error ? e.message : '')?.[1]
+    return Response.json({ error: `Your enquiry was not sent because our inbox is unavailable. Your details are still here, so try again shortly.${ref ? ` (Ref: ${ref})` : ''}` }, { status: 503 })
   }
   // Emails never hold up or fail the enquiry: the lead is already saved.
   after(async () => {
