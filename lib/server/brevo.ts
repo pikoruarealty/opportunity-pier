@@ -5,6 +5,8 @@ const DEFAULT_EMAIL = 'luxuryrealestateahmedabad@gmail.com'
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
 
+export const mailConfigured = () => Boolean(process.env.BREVO_API_KEY || process.env.BREVO_API)
+
 async function send(payload: Record<string, unknown>) {
   const apiKey = process.env.BREVO_API_KEY || process.env.BREVO_API
   const email = process.env.BREVO_SENDER_EMAIL || DEFAULT_EMAIL
@@ -27,15 +29,24 @@ async function send(payload: Record<string, unknown>) {
 }
 
 /** Lead details to the team inbox. */
-export async function notifyTeam(lead: Enquiry & { phoneVerified: boolean }) {
+export async function notifyTeam(lead: Enquiry & { phoneVerified: boolean; emailVerified: boolean }) {
   const to = (process.env.LEAD_NOTIFY_EMAIL || DEFAULT_EMAIL).split(',').map((e) => e.trim()).filter(Boolean)
   if (!to.length) throw new Error('not configured: LEAD_NOTIFY_EMAIL is empty, so no team email was sent')
   const rows: [string, string][] = [
-    ['Name', lead.name], ['Phone', `${lead.phone}${lead.phoneVerified ? ' (OTP verified)' : ' (not verified)'}`], ['Email', lead.email || '-'],
+    ['Name', lead.name], ['Phone', `${lead.phone}${lead.phoneVerified ? ' (OTP verified)' : ' (not verified)'}`], ['Email', `${lead.email || '-'}${lead.emailVerified ? ' (verified by code)' : ''}`],
     ['Interest', lead.interest], ['Size', lead.size || '-'], ['Grade', lead.leadCategory ? `${lead.leadCategory} (${lead.leadScore} pts)` : '-'],
   ]
   const html = `<h2>New lead: ${esc(lead.name)}</h2><table cellpadding="6">${rows.map(([k, v]) => `<tr><td><b>${k}</b></td><td>${esc(v)}</td></tr>`).join('')}</table><pre style="font:14px/1.5 sans-serif;white-space:pre-wrap">${esc(lead.message || '')}</pre>`
   await send({ to: to.map((email) => ({ email })), ...(lead.email ? { replyTo: { email: lead.email, name: lead.name } } : {}), subject: `${lead.leadCategory ? `[${lead.leadCategory}] ` : ''}New lead: ${lead.name} (${lead.interest})`, htmlContent: html })
+}
+
+/** One-time code for buyers whose number is outside India. */
+export async function mailCode(email: string, code: string) {
+  await send({
+    to: [{ email }], subject: `${code} is your code for The Opportunity Pier`,
+    textContent: `Your verification code is ${code}. It is valid for 10 minutes.\n\nIf you did not ask for it, ignore this email.\n\nThe Opportunity Pier`,
+    htmlContent: `<div style="font:17px/1.6 Georgia,serif;color:#06241f;padding:24px"><p>Your verification code for The Opportunity Pier is</p><p style="font-size:32px;letter-spacing:.2em;margin:12px 0"><b>${code}</b></p><p>It is valid for 10 minutes. If you did not ask for it, ignore this email.</p></div>`,
+  })
 }
 
 /** Thank-you to the person who enquired. */

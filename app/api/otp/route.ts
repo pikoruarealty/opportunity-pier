@@ -1,90 +1,141 @@
-import { randomUUID } from 'node:crypto'
+import { randomInt, randomUUID } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { sb, supabaseReady } from '@/lib/server/supabase'
-import { issuePhoneToken, openSession, sealSession, tenDigits } from '@/lib/server/token'
+import { mailCode, mailConfigured } from '@/lib/server/brevo'
+import { issueToken, openSession, otpConfigured, otpKey, sealSession } from '@/lib/server/token'
+import { domainTakesMail, NO_MAIL } from '@/lib/server/email'
+import { emailError, otpSubject, parsePhone, phoneError } from '@/lib/enquiry'
 
 export const runtime = 'nodejs'
 
 const MAX_SENDS = 3          // per phone, per window
 const MAX_ATTEMPTS = 5       // wrong codes per session
-const MAX_IP = 12            // sends + verifies per IP, per window
+const MAX_IP_SENDS = 10      // per IP, per window: offices and mobile networks share one
+const MAX_IP_CHECKS = 40
 const WINDOW_MS = 10 * 60_000
-const apiKey = () => process.env.TWOFACTOR_API_KEY || process.env.TWO_FACTOR_API_KEY
-const tf = (path: string) => `https://2factor.in/API/V1/${apiKey()}/${path}`
-const fail = (error: string, status = 400) => NextResponse.json({ error }, { status })
+const tf = (path: string) => `https://2factor.in/API/V1/${otpKey()}/${path}`
+const fail = (error: string, status = 400, code?: string) => NextResponse.json({ error, code }, { status })
+const EXPIRED = 'This OTP has expired. Request a new one.'
+const TOO_MANY = 'Too many wrong attempts. Request a new OTP.'
 type Session = { id: string; phone: string; session_id: string; attempts: number; created_at: string }
 
 /* Best-effort limits kept in memory. When the otp_sessions table exists, the database limits apply on top. */
 const hits = new Map<string, number[]>()
-function count(key: string, add = true) {
+/** True when the limit is reached. Refused tries are not counted, so retrying does not extend the wait. */
+function over(key: string, max: number) {
   const now = Date.now()
   if (hits.size > 5000) hits.clear()
   const list = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS)
-  if (add) list.push(now)
+  if (list.length >= max) return true
+  list.push(now)
   hits.set(key, list)
-  return list.length
+  return false
 }
 const wrong = new Map<string, number>()
 const isUuid = (s: string) => /^[0-9a-f-]{36}$/i.test(s)
-const missingTable = (e: unknown) => /404|42P01|PGRST205|PGRST204|does not exist/.test(e instanceof Error ? e.message : '')
+/* The database only strengthens the limits: if it is missing or down, OTP carries on with a sealed session. */
+const dbDown = (e: unknown) => { const m = e instanceof Error ? e.message : String(e); if (!/42P01|PGRST205/.test(m)) console.error('[otp] database', m) }
 
 export async function POST(req: NextRequest) {
   try {
-    let body: { phone?: unknown; otp?: unknown; sid?: unknown }
+    let body: { phone?: unknown; email?: unknown; otp?: unknown; sid?: unknown }
     try {
       body = await req.json()
     } catch {
       return fail('The OTP request could not be read.')
     }
-    const { phone, otp, sid } = body
-    const p = tenDigits(String(phone ?? ''))
-    if (!/^[6-9]\d{9}$/.test(p)) return fail('Enter a valid 10-digit mobile number.')
-    if (!apiKey()) return fail('OTP is not set up yet. Please try again later.', 503)
+    if (!body || typeof body !== 'object') return fail('The OTP request could not be read.')
+    const { otp, sid } = body
+    const phone = String(body.phone ?? '')
+    const badPhone = phoneError(phone)
+    if (badPhone) return NextResponse.json({ errors: { phone: badPhone } }, { status: 422 })
+    const parsed = parsePhone(phone)!
+    const email = String(body.email ?? '').trim().toLowerCase()
+    const subject = otpSubject(parsed, email)
+    const p = parsed.number
+    if (!(parsed.india ? otpConfigured() : mailConfigured())) return fail('OTP is not set up yet. Please try again later.', 503, 'otp-off')
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'local'
-    if (count(`ip:${ip}`) > MAX_IP) return fail('Too many requests from this connection. Try again in 10 minutes.', 429)
+    const busyIp = () => fail('Too many requests from this connection. Try again in 10 minutes.', 429)
 
     /* ── Verify ── */
-    if (otp) {
+    if (otp !== undefined) {
+      const code = String(otp).trim()
+      if (!/^\d{6}$/.test(code)) return fail('Enter all 6 digits.')
+      if (over(`check:${ip}`, MAX_IP_CHECKS)) return busyIp()
       const token = String(sid ?? '')
-      if (!token) return fail('Request a new OTP.')
+      if (!token) return fail(EXPIRED, 400, 'expired')
+      if (!parsed.india) {
+        // Overseas number: the code went to the email and is sealed inside the session.
+        const s = openSession(token)
+        if (!s || s.phone !== subject || Date.now() - s.at > WINDOW_MS) return fail(EXPIRED, 400, 'expired')
+        const tries = wrong.get(s.id) ?? 0
+        if (tries >= MAX_ATTEMPTS) return fail(TOO_MANY, 429, 'expired')
+        if (s.session !== `mail:${code}`) {
+          if (wrong.size > 5000) wrong.clear()
+          wrong.set(s.id, tries + 1)
+          return fail('Incorrect OTP. Check the code and try again.', 400, 'wrong')
+        }
+        return NextResponse.json({ verified: true, token: issueToken(subject) })
+      }
       let twoFactorSession: string
       let onWrong: () => Promise<void> | void
       let onRight: () => Promise<void> | void
       if (isUuid(token)) {
         // Database-backed session
-        if (!supabaseReady()) return fail('Request a new OTP.')
+        if (!supabaseReady()) return fail(EXPIRED, 400, 'expired')
         const rows = await sb<Session[]>(`otp_sessions?id=eq.${token}&phone=eq.${p}&select=*`)
         const s = rows[0]
-        if (!s || Date.now() - new Date(s.created_at).getTime() > WINDOW_MS) return fail('This OTP has expired. Request a new one.')
-        if (s.attempts >= MAX_ATTEMPTS) return fail('Too many wrong attempts. Request a new OTP.', 429)
-        await sb(`otp_sessions?id=eq.${token}`, { method: 'PATCH', body: { attempts: s.attempts + 1 } })
+        if (!s || Date.now() - new Date(s.created_at).getTime() > WINDOW_MS) return fail(EXPIRED, 400, 'expired')
+        if (s.attempts >= MAX_ATTEMPTS) return fail(TOO_MANY, 429, 'expired')
+        // Matching the old count makes parallel guesses compete for one attempt.
+        const claimed = await sb<Session[]>(`otp_sessions?id=eq.${token}&attempts=eq.${s.attempts}`, { method: 'PATCH', body: { attempts: s.attempts + 1 }, prefer: 'return=representation' })
+        if (!claimed?.length) return fail('Please try again.', 409)
         twoFactorSession = s.session_id
         onWrong = () => {}
         onRight = async () => { await sb(`otp_sessions?id=eq.${token}`, { method: 'PATCH', body: { verified_at: new Date().toISOString() } }).catch(() => {}) }
       } else {
         // Sealed (stateless) session
         const s = openSession(token)
-        if (!s || s.phone !== p || Date.now() - s.at > WINDOW_MS) return fail('This OTP has expired. Request a new one.')
-        if ((wrong.get(s.id) ?? 0) >= MAX_ATTEMPTS) return fail('Too many wrong attempts. Request a new OTP.', 429)
+        if (!s || s.phone !== p || Date.now() - s.at > WINDOW_MS) return fail(EXPIRED, 400, 'expired')
+        if ((wrong.get(s.id) ?? 0) >= MAX_ATTEMPTS) return fail(TOO_MANY, 429, 'expired')
         twoFactorSession = s.session
         onWrong = () => { if (wrong.size > 5000) wrong.clear(); wrong.set(s.id, (wrong.get(s.id) ?? 0) + 1) }
         onRight = () => { wrong.delete(s.id) }
       }
       let r: Response
       try {
-        r = await fetch(tf(`SMS/VERIFY/${twoFactorSession}/${encodeURIComponent(String(otp).trim())}`), { signal: AbortSignal.timeout(8000) })
+        r = await fetch(tf(`SMS/VERIFY/${twoFactorSession}/${code}`), { signal: AbortSignal.timeout(8000) })
       } catch (e) {
         console.error('[otp] verify provider unreachable', e instanceof Error ? e.message : e)
         return fail('The OTP provider is temporarily unavailable. Please try again shortly.', 502)
       }
       const d = await r.json().catch(() => ({}))
-      if (d.Status !== 'Success') { await onWrong(); return fail('Incorrect OTP. Check the code and try again.') }
+      const detail = String(d.Details ?? '')
+      // Checked before Status: an expired code must never count as verified, whatever Status says.
+      if (/expired/i.test(detail)) return fail(EXPIRED, 400, 'expired')
+      if (!r.ok && r.status >= 500 || /api key|balance|suspend|blocked/i.test(detail)) {
+        console.error('[otp] 2factor verify', r.status, detail.slice(0, 200))
+        return fail('The OTP provider is temporarily unavailable. Please try again shortly.', 502)
+      }
+      if (d.Status !== 'Success' || /mismatch|invalid/i.test(detail)) { await onWrong(); return fail('Incorrect OTP. Check the code and try again.', 400, 'wrong') }
       await onRight()
-      return NextResponse.json({ verified: true, token: issuePhoneToken(p) })
+      return NextResponse.json({ verified: true, token: issueToken(subject) })
     }
 
     /* ── Send ── */
-    if (count(`phone:${p}`) > MAX_SENDS) return fail('Too many OTP requests for this number. Try again in 10 minutes.', 429)
+    const badEmail = emailError(email) || ((await domainTakesMail(email)) ? '' : NO_MAIL)
+    if (badEmail) return NextResponse.json({ errors: { email: badEmail } }, { status: 422 })
+    if (over(`send:${ip}`, MAX_IP_SENDS)) return busyIp()
+    if (!parsed.india) {
+      if (over(`mail:${email}`, MAX_SENDS)) return fail('Too many OTP requests for this email. Try again in 10 minutes.', 429)
+      const code = String(randomInt(1_000_000)).padStart(6, '0')
+      try { await mailCode(email, code) } catch (e) {
+        console.error('[otp] email', e instanceof Error ? e.message : e)
+        return fail('We could not email the OTP. Please try again shortly.', 502)
+      }
+      return NextResponse.json({ sent: true, sid: sealSession({ id: randomUUID(), phone: subject, session: `mail:${code}`, at: Date.now() }) })
+    }
+    if (over(`phone:${p}`, MAX_SENDS)) return fail('Too many OTP requests for this number. Try again in 10 minutes.', 429)
     let useDb = supabaseReady()
     if (useDb) {
       try {
@@ -92,7 +143,7 @@ export async function POST(req: NextRequest) {
         const recent = await sb<{ id: string }[]>(`otp_sessions?phone=eq.${p}&created_at=gte.${encodeURIComponent(since)}&select=id`)
         if (recent.length >= MAX_SENDS) return fail('Too many OTP requests for this number. Try again in 10 minutes.', 429)
       } catch (e) {
-        if (!missingTable(e)) throw e
+        dbDown(e)
         useDb = false
       }
     }
@@ -111,7 +162,7 @@ export async function POST(req: NextRequest) {
         const row = await sb<Session[]>('otp_sessions', { method: 'POST', body: { phone: p, session_id: d.Details }, prefer: 'return=representation' })
         return NextResponse.json({ sent: true, sid: row[0].id })
       } catch (e) {
-        if (!missingTable(e)) throw e
+        dbDown(e)
       }
     }
     return NextResponse.json({ sent: true, sid: sealSession({ id: randomUUID(), phone: p, session: String(d.Details), at: Date.now() }) })

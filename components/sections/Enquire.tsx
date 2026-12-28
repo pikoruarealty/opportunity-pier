@@ -1,7 +1,9 @@
 'use client'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { interests } from '@/lib/content'
-import { validateEnquiry, type EnquiryErrors } from '@/lib/enquiry'
+import type { EnquiryErrors } from '@/lib/enquiry'
+import { useEnquiry } from '@/lib/useEnquiry'
+import OtpStep from '@/components/OtpStep'
 
 function Field({ id, label, error, optional, children }: { id: string; label: string; error?: string; optional?: boolean; children: ReactNode }) {
   return (
@@ -16,9 +18,8 @@ function Field({ id, label, error, optional, children }: { id: string; label: st
 export default function Enquire() {
   const form = useRef<HTMLFormElement>(null)
   const done = useRef<HTMLHeadingElement>(null)
-  const [errors, setErrors] = useState<EnquiryErrors>({})
-  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
-  const [problem, setProblem] = useState('')
+  const flow = useEnquiry(() => dispatchEvent(new Event('enquiry-sent')))
+  const { errors } = flow
   const [interest, setInterest] = useState('')
 
   useEffect(() => {
@@ -26,28 +27,16 @@ export default function Enquire() {
     addEventListener('enquire-about', on)
     return () => removeEventListener('enquire-about', on)
   }, [])
-  useEffect(() => { if (state === 'sent') done.current?.focus() }, [state])
+  useEffect(() => { if (flow.step === 'sent') done.current?.focus() }, [flow.step])
+  // Errors the server found while the form was hidden or already checked.
+  useEffect(() => { if (flow.step === 'form') focusFirst(errors) }, [errors, flow.step])
 
   const focusFirst = (errs: EnquiryErrors) => (form.current?.elements.namedItem(Object.keys(errs)[0]) as HTMLElement | null)?.focus()
 
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault()
     const fd = new FormData(form.current!)
-    const body = { ...Object.fromEntries(fd), consent: fd.get('consent') === 'on' }
-    const { errors } = validateEnquiry(body)
-    setErrors(errors); setProblem('')
-    if (Object.keys(errors).length) return focusFirst(errors)
-    setState('sending')
-    try {
-      const res = await fetch('/api/enquiry', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-      const out = await res.json()
-      if (res.ok) { try { localStorage.setItem('lp-done', String(Date.now())) } catch { /* private mode */ } dispatchEvent(new Event('enquiry-sent')); return setState('sent') }
-      if (out.errors) { setErrors(out.errors); focusFirst(out.errors) }
-      setProblem(out.error ?? '')
-    } catch {
-      setProblem('Your enquiry was not sent. Check your connection and try again.')
-    }
-    setState('idle')
+    flow.submit({ ...Object.fromEntries(fd), consent: fd.get('consent') === 'on' })
   }
   const a = (k: keyof EnquiryErrors) => ({ 'aria-invalid': errors[k] ? true : undefined, 'aria-describedby': errors[k] ? `${k}-e` : undefined })
 
@@ -76,21 +65,24 @@ export default function Enquire() {
       <div className="enquire-panel">
         <p className="enquire-tag">Arrange a visit</p>
 
-        {state === 'sent' ? (
+        {flow.step === 'otp' && <OtpStep flow={flow} />}
+        {flow.step === 'sent' ? (
           <div className="sent">
             <h3 ref={done} tabIndex={-1}>Enquiry sent</h3>
             <p>Thank you. We have your details and will be in touch on the number you gave.</p>
           </div>
         ) : (
-          <form ref={form} onSubmit={submit} noValidate>
+          <form ref={form} onSubmit={submit} noValidate style={flow.step === 'otp' ? { display: 'none' } : undefined}
+            onInput={() => dispatchEvent(new Event('enquiry-started'))}>
             <Field id="name" label="Name" error={errors.name}>
               <input id="name" name="name" autoComplete="name" maxLength={100} required {...a('name')} />
             </Field>
-            <Field id="phone" label="Phone" error={errors.phone}>
+            <Field id="phone" label="Mobile number" error={errors.phone}>
               <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={24} required {...a('phone')} />
+              {!errors.phone && <p className="phone-hint">Outside India? Start with your country code, such as +1 or +971.</p>}
             </Field>
-            <Field id="email" label="Email" optional error={errors.email}>
-              <input id="email" name="email" type="email" autoComplete="email" maxLength={160} {...a('email')} />
+            <Field id="email" label="Email" error={errors.email}>
+              <input id="email" name="email" type="email" autoComplete="email" maxLength={160} required {...a('email')} />
             </Field>
             <Field id="interest" label="Space of interest" error={errors.interest}>
               <select id="interest" name="interest" required value={interest} onChange={(e) => setInterest(e.target.value)} {...a('interest')}>
@@ -112,10 +104,10 @@ export default function Enquire() {
               <label htmlFor="consent">You can contact me about The Opportunity Pier using these details.</label>
               {errors.consent && <p id="consent-e" className="err">{errors.consent}</p>}
             </div>
-            <button type="submit" className="btn solid enquire-submit" disabled={state === 'sending'}>
-              {state === 'sending' ? 'Sending…' : 'Send enquiry'}
+            <button type="submit" className="btn solid enquire-submit" disabled={flow.busy}>
+              {flow.busy ? 'Please wait…' : 'Verify & send enquiry'}
             </button>
-            <p className="err" role="alert">{problem}</p>
+            <p className="err" role="alert">{flow.step === 'form' ? flow.error : ''}</p>
           </form>
         )}
       </div>

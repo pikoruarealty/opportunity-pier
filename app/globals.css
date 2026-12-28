@@ -893,3 +893,16 @@ form { align-items: end; }
 @media (prefers-reduced-motion: reduce) { .lp-card, .lp-backdrop, .lp-step-enter, .lp-otp-box { animation: none; } }
 .lp-smart-body .lp-step { padding: 0; }
 @media (max-width: 560px) { .lp-chip { flex: 1 1 calc(50% - 4px); min-width: 0; font-size: 13.5px; padding-inline: 36px 10px; } .lp-chip::before { left: 13px; } .lp-chips { gap: 8px; } }
+
+/* ─── OTP step, shared by the popup and both enquiry forms ─── */
+.otp-step { display: block; }
+.otp-step .lp-title label { display: inline; font: inherit; color: inherit; letter-spacing: inherit; text-transform: none; }
+.otp-step .lp-otp-row { position: relative; width: max-content; max-width: 100%; margin: 0 auto 16px; }
+.otp-step .lp-otp-box { display: grid; place-items: center; }
+.otp-step .otp-input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; color: transparent; caret-color: transparent; font-size: 16px; outline: none; cursor: text; }
+.otp-step .otp-input::selection { background: transparent; color: transparent; }
+.otp-step .lp-otp-row:focus-within .lp-otp-box.on { border-color: var(--copper); background: rgb(217 180 95 / .07); box-shadow: 0 0 0 3px rgb(217 180 95 / .14); }
+.otp-step .lp-err { margin: 0 0 16px; }
+.lp-form { grid-template-columns: 1fr; }
+.lp-f .err, .cf-f .err, .cf-consent + .err { color: #ffb4a0; font-size: 13px; margin-top: 4px; }
+.phone-hint { margin-top: 6px; font-size: 13px; line-height: 1.45; color: rgb(198 211 205 / .72); }

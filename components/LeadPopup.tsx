@@ -1,5 +1,8 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { EnquiryErrors } from '@/lib/enquiry'
+import { useEnquiry } from '@/lib/useEnquiry'
+import OtpStep from './OtpStep'
 
 /* ─── Budget options per property + transaction ─── */
 const BUDGETS: Record<string, Record<string, string[]>> = {
@@ -41,40 +44,6 @@ function Chips({ opts, val, set }: { opts: string[]; val: string; set: (v: strin
   )
 }
 
-/* ─── 6-box OTP ─── */
-function OtpInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const refs = Array.from({ length: 6 }, () => useRef<HTMLInputElement>(null))
-  function handleKey(i: number, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Backspace') {
-      e.preventDefault()
-      const a = value.split('')
-      if (a[i]) { a[i] = ''; onChange(a.join('')) }
-      else if (i > 0) { a[i - 1] = ''; onChange(a.join('')); refs[i - 1].current?.focus() }
-    }
-  }
-  function handleChange(i: number, e: React.ChangeEvent<HTMLInputElement>) {
-    const ch = e.target.value.replace(/\D/g, '').slice(-1)
-    const a = value.padEnd(6, ' ').split('')
-    a[i] = ch; onChange(a.join('').trimEnd())
-    if (ch && i < 5) refs[i + 1].current?.focus()
-  }
-  function handlePaste(e: React.ClipboardEvent) {
-    e.preventDefault()
-    const d = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
-    onChange(d); refs[Math.min(d.length, 5)].current?.focus()
-  }
-  return (
-    <div className="lp-otp-row" onPaste={handlePaste}>
-      {Array.from({ length: 6 }, (_, i) => (
-        <input key={i} ref={refs[i]} type="text" inputMode="numeric" maxLength={1}
-          className="lp-otp-box" value={value[i] || ''}
-          onChange={e => handleChange(i, e)} onKeyDown={e => handleKey(i, e)}
-          onFocus={e => e.target.select()} style={{ animationDelay: `${i * 55}ms` }} />
-      ))}
-    </div>
-  )
-}
-
 /* ─── Progress bar ─── */
 function Bar({ step, total }: { step: number; total: number }) {
   return (
@@ -91,18 +60,17 @@ const FLOW: Step[] = ['q1', 'q2', 'q3', 'contact', 'otp', 'done']
 
 export default function LeadPopup() {
   const [show, setShow]     = useState(false)
-  const [step, setStep]     = useState<Step>('q1')
+  const [page, setStep]     = useState<Step>('q1')
   const [q, setQ]           = useState<Qual>(EMPTY)
   const [name, setName]     = useState('')
   const [phone, setPhone]   = useState('')
   const [email, setEmail]   = useState('')
-  const [otp, setOtp]       = useState('')
-  const sidRef = useRef('')
-  const verified = useRef<{ phone: string; token: string; at: number } | null>(null)
-  const [resend, setResend] = useState(0)
-  const [busy, setBusy]     = useState(false)
-  const [err, setErr]       = useState('')
+  const flow = useEnquiry(() => setTimeout(() => setShow(false), 9000))
+  const { errors } = flow
   const nameRef             = useRef<HTMLInputElement>(null)
+
+  // From the contact step on, the shared enquiry flow decides what is shown.
+  const step: Step = page === 'contact' ? (flow.step === 'form' ? 'contact' : flow.step === 'otp' ? 'otp' : 'done') : page
 
   const card = useRef<HTMLDivElement>(null)
 
@@ -111,8 +79,11 @@ export default function LeadPopup() {
     if (done()) return
     const t = setTimeout(() => { if (!done()) setShow(true) }, 12000)
     const sent = () => { clearTimeout(t); setShow(false) }
+    // Never cover the enquiry form while someone is filling it in.
+    const started = () => clearTimeout(t)
     addEventListener('enquiry-sent', sent)
-    return () => { clearTimeout(t); removeEventListener('enquiry-sent', sent) }
+    addEventListener('enquiry-started', started)
+    return () => { clearTimeout(t); removeEventListener('enquiry-sent', sent); removeEventListener('enquiry-started', started) }
   }, [])
 
   /* The popup is required: keep keyboard focus inside it. */
@@ -132,7 +103,7 @@ export default function LeadPopup() {
   }, [show])
 
   useEffect(() => {
-    if (show && step !== 'contact') setTimeout(() => card.current?.querySelector<HTMLElement>('.lp-title')?.focus(), 60)
+    if (show && step !== 'contact' && step !== 'otp') setTimeout(() => card.current?.querySelector<HTMLElement>('.lp-title')?.focus(), 60)
   }, [show, step])
 
   useEffect(() => {
@@ -142,19 +113,21 @@ export default function LeadPopup() {
   }, [show])
 
   useEffect(() => {
-    if (step === 'contact') setTimeout(() => nameRef.current?.focus(), 200)
+    if (step !== 'contact') return
+    const t = setTimeout(() => nameRef.current?.focus(), 200)
+    return () => clearTimeout(t)
   }, [step])
-
   useEffect(() => {
-    if (resend <= 0) return
-    const t = setInterval(() => setResend(r => Math.max(0, r - 1)), 1000)
-    return () => clearInterval(t)
-  }, [resend])
+    const first = Object.keys(errors)[0]
+    if (!first || step !== 'contact') return
+    const t = setTimeout(() => document.getElementById(`lp-${first}`)?.focus(), 220)
+    return () => clearTimeout(t)
+  }, [step, errors])
 
   const qset = (k: keyof Qual) => (v: string) => setQ(p => ({ ...p, [k]: v }))
 
-  function next() { setErr(''); const i = FLOW.indexOf(step); if (i < FLOW.length - 1) setStep(FLOW[i + 1]) }
-  function back() { setErr(''); const i = FLOW.indexOf(step); if (i > 0) setStep(FLOW[i - 1]) }
+  function next() { const i = FLOW.indexOf(step); if (i < FLOW.length - 1) setStep(FLOW[i + 1]) }
+  function back() { const i = FLOW.indexOf(step); if (i > 0) setStep(FLOW[i - 1]) }
 
   const budgetOpts = (() => {
     const bt = BUDGETS[q.propertyType]
@@ -164,66 +137,23 @@ export default function LeadPopup() {
     return DEFAULT_BUDGET
   })()
 
-  async function sendOtp() {
-    if (!name.trim() || phone.replace(/\D/g, '').length < 10) {
-      setErr('Enter your name and a valid phone number.'); return
-    }
-    setBusy(true); setErr('')
-    try {
-      const r = await fetch('/api/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) })
-      const d = await r.json()
-      if (!r.ok) { setErr(d.error || 'Could not send OTP.'); return }
-      sidRef.current = d.sid
-      setOtp(''); setResend(30); setStep('otp')
-    } catch { setErr('Could not connect.') } finally { setBusy(false) }
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    flow.submit({
+      name, phone, email,
+      interest: INTEREST[q.propertyType] ?? 'Not sure yet',
+      size: q.area || '',
+      message: [
+        `Space: ${q.propertyType}`, `Transaction: ${q.transaction}`,
+        `Budget: ${q.budget}`, `Area: ${q.area}`,
+        q.employees ? `Employees: ${q.employees}` : '',
+        q.fbExperience ? `F&B: ${q.fbExperience}` : '',
+      ].filter(Boolean).join('\n'),
+      consent: true, company_website: '',
+    })
   }
-
-  async function doResend() {
-    if (resend > 0) return
-    setBusy(true)
-    try {
-      const r = await fetch('/api/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone }) })
-      const d = await r.json()
-      if (!r.ok) { setErr(d.error || 'Could not resend OTP.'); return }
-      sidRef.current = d.sid
-      setOtp(''); setResend(30)
-    } catch { setErr('Could not resend.') } finally { setBusy(false) }
-  }
-
-  async function verify() {
-    if (otp.length < 6) { setErr('Enter all 6 digits.'); return }
-    setBusy(true); setErr('')
-    try {
-      // An OTP works only once, so if saving failed, a retry reuses the proof (valid 30 min) instead of verifying again.
-      let proof = verified.current
-      if (!proof || proof.phone !== phone || Date.now() - proof.at > 25 * 60_000) {
-        const vr = await fetch('/api/otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, otp, sid: sidRef.current }) })
-        const vd = await vr.json()
-        if (!vr.ok) { setErr(vd.error || 'Incorrect OTP.'); return }
-        proof = verified.current = { phone, token: vd.token, at: Date.now() }
-      }
-
-      const saved = await fetch('/api/enquiry', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name, phone, email,
-          interest: INTEREST[q.propertyType] ?? 'Not sure yet',
-          size: q.area || '',
-          message: [
-            `Space: ${q.propertyType}`, `Transaction: ${q.transaction}`,
-            `Budget: ${q.budget}`, `Area: ${q.area}`,
-            q.employees ? `Employees: ${q.employees}` : '',
-            q.fbExperience ? `F&B: ${q.fbExperience}` : '',
-          ].filter(Boolean).join('\n'),
-          consent: true, company_website: '', verifyToken: proof.token,
-        }),
-      })
-      if (!saved.ok) { const sd = await saved.json().catch(() => ({})); setErr(sd.error || 'We could not save your details. Please try again.'); return }
-      try { localStorage.setItem('lp-done', String(Date.now())) } catch { /* private mode */ }
-      setStep('done')
-      setTimeout(() => { document.body.style.overflow = ''; setShow(false) }, 9000)
-    } catch { setErr('Something went wrong.') } finally { setBusy(false) }
-  }
+  const a = (k: keyof EnquiryErrors) => ({ 'aria-invalid': errors[k] ? true : undefined, 'aria-describedby': errors[k] ? `lp-${k}-e` : undefined })
+  const errFor = (k: keyof EnquiryErrors) => errors[k] && <p className="err" id={`lp-${k}-e`}>{errors[k]}</p>
 
   if (!show) return null
 
@@ -307,51 +237,35 @@ export default function LeadPopup() {
             <div className="lp-step lp-step-enter">
               <p className="lp-tag-inline">Almost done</p>
               <h2 className="lp-title">Your contact details</h2>
-              <p className="lp-sub">We'll verify your number before sending floor plans &amp; availability.</p>
-              <div className="lp-form">
+              <p className="lp-sub">We'll send an OTP to verify your details before sharing floor plans &amp; availability.</p>
+              <form className="lp-form" noValidate onSubmit={submit}>
                 <div className="lp-f">
                   <label htmlFor="lp-name">Full name *</label>
-                  <input ref={nameRef} id="lp-name" type="text" required placeholder="Your name" value={name} onChange={e => setName(e.target.value)} />
+                  <input ref={nameRef} id="lp-name" type="text" required placeholder="Your name" value={name} onChange={e => setName(e.target.value)} autoComplete="name" maxLength={100} {...a('name')} />
+                  {errFor('name')}
                 </div>
                 <div className="lp-f">
                   <label htmlFor="lp-phone">Mobile number *</label>
-                  <input id="lp-phone" type="tel" required placeholder="+91 98765 43210" value={phone} onChange={e => setPhone(e.target.value)} />
+                  <input id="lp-phone" type="tel" required placeholder="Your mobile number" value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" maxLength={24} {...a('phone')} />
+                  {errFor('phone') || <p className="phone-hint">Outside India? Start with your country code, such as +1 or +971.</p>}
                 </div>
                 <div className="lp-f">
-                  <label htmlFor="lp-email">Email <span className="lp-optional">(optional)</span></label>
-                  <input id="lp-email" type="email" placeholder="you@company.com" value={email} onChange={e => setEmail(e.target.value)} />
+                  <label htmlFor="lp-email">Email *</label>
+                  <input id="lp-email" type="email" required placeholder="you@company.com" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" maxLength={160} {...a('email')} />
+                  {errFor('email')}
                 </div>
-                {err && <p className="lp-err" role="alert">{err}</p>}
-                <button className="lp-btn" type="button" disabled={busy} onClick={sendOtp}>
-                  {busy ? <><span className="lp-spinner" /> Sending…</> : 'Get OTP on WhatsApp / SMS →'}
+                {flow.error && <p className="lp-err" role="alert">{flow.error}</p>}
+                <button className="lp-btn" type="submit" disabled={flow.busy}>
+                  {flow.busy ? <><span className="lp-spinner" /> Please wait…</> : 'Get OTP →'}
                 </button>
                 <p className="lp-legal">By submitting you agree to be contacted by our sales team.</p>
-              </div>
+              </form>
               <button className="lp-back lp-back-sm" type="button" onClick={back}>← Edit my answers</button>
             </div>
           )}
 
           {/* OTP */}
-          {step === 'otp' && (
-            <div className="lp-step lp-step-enter">
-              <div className="lp-back-row">
-                <button className="lp-back" type="button" onClick={() => { setStep('contact'); setErr('') }}>← Back</button>
-              </div>
-              <p className="lp-tag">Verify your number</p>
-              <h2 className="lp-title lp-title-sm">Enter the 6-digit OTP</h2>
-              <p className="lp-sub">Sent to <strong>{phone}</strong>
-              </p>
-              <OtpInput value={otp} onChange={v => { setOtp(v); setErr('') }} />
-              {err && <p className="lp-err" role="alert">{err}</p>}
-              <button className="lp-btn" type="button" disabled={busy || otp.length < 6} onClick={verify}>
-                {busy ? <><span className="lp-spinner" /> Verifying…</> : 'Verify & Submit →'}
-              </button>
-              <p className="lp-resend">
-                {resend > 0 ? <>Resend OTP in <strong>{resend}s</strong></>
-                  : <button type="button" className="lp-resend-btn" onClick={doResend} disabled={busy}>Resend OTP</button>}
-              </p>
-            </div>
-          )}
+          {step === 'otp' && <div className="lp-step lp-step-enter"><OtpStep flow={flow} /></div>}
 
           {/* Done */}
           {step === 'done' && (
@@ -363,9 +277,9 @@ export default function LeadPopup() {
                 </svg>
               </div>
               <h2 className="lp-title" tabIndex={-1}>Thank you, {name.trim().split(' ')[0]}.</h2>
-              <p className="lp-sub lp-done-sub">Your number is verified and your enquiry is with our team.</p>
+              <p className="lp-sub lp-done-sub">Your details are verified and your enquiry is with our team.</p>
               <ol className="lp-next">
-                <li><span>1</span>A property consultant calls you on the number you verified.</li>
+                <li><span>1</span>A property consultant calls you on the number you gave.</li>
                 <li><span>2</span>We share floor plans, availability and pricing for your space.</li>
                 <li><span>3</span>We arrange a visit to the site at a time that suits you.</li>
               </ol>
