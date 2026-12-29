@@ -44,6 +44,8 @@ npm run dev        # Start the development server on port 4317
 npm run typecheck  # Run TypeScript validation
 npm run build      # Create a production build
 npm start          # Serve the production build on port 4318
+npm run seo:audit  # Check every page: titles, canonicals, links, structured data (needs npm start)
+npm run indexnow   # After a deploy: tell Bing and other IndexNow engines about the live pages
 ```
 
 ## Production

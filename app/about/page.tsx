@@ -1,121 +1,62 @@
-import type { Metadata } from 'next'
-import Link from 'next/link'
-import InnerHeader from '@/components/InnerHeader'
-import Breadcrumb from '@/components/Breadcrumb'
-import { Footer } from '@/components/sections/Static'
-import { pageMeta, breadcrumbSchema } from '@/lib/metadata'
-import { site } from '@/lib/site'
+import InfoPage, { LinkCards, Section, Specs } from '@/components/InfoPage'
+import { pageMeta, type Faqs } from '@/lib/metadata'
 
-export const metadata: Metadata = pageMeta({
-  title: 'About The Opportunity Pier — Grade A Commercial Project, Ahmedabad',
-  description: 'The Opportunity Pier is a 130-metre Grade A mixed-use tower on the Sabarmati Riverfront developed by E-City Ventures and Suncity Projects. Offices, retail and terrace dining in Ahmedabad.',
+const meta = {
+  name: 'About',
   slug: 'about',
-})
-
-const schema = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    breadcrumbSchema([
-      { name: 'Home', url: site.url },
-      { name: 'About', url: `${site.url}/about` },
-    ]),
-    {
-      '@type': 'RealEstateListing',
-      name: 'The Opportunity Pier',
-      description: 'Grade A mixed-use commercial development on the Sabarmati Riverfront, Ahmedabad.',
-      url: site.url,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: 'Sabarmati Riverfront',
-        addressLocality: 'Ahmedabad',
-        addressRegion: 'Gujarat',
-        addressCountry: 'IN',
-      },
-      numberOfRooms: '17 floors',
-      floorSize: { '@type': 'QuantitativeValue', value: 1175000, unitCode: 'SFT' },
-    },
-  ],
+  description: 'The Opportunity Pier, or Oppier, is a commercial tower on the Sabarmati Riverfront in Ahmedabad by E-City Ventures and Suncity Projects. Facts and team.',
 }
+export const metadata = pageMeta({ ...meta, title: 'About The Opportunity Pier (Oppier), Ahmedabad' })
 
-const milestones = [
-  { label: 'Location', value: 'Sabarmati Riverfront, Ahmedabad' },
-  { label: 'Building classification', value: 'Grade A Commercial — mixed use' },
-  { label: 'Total area (saleable)', value: '11.75 lakh sq ft' },
-  { label: 'Height', value: '66.13 m — ground + 17 floors' },
-  { label: 'Façade', value: '130 m glazed riverfront elevation' },
-  { label: 'Basements', value: '4 below-grade levels' },
-  { label: 'Developers', value: 'E-City Ventures & Suncity Projects Pvt. Ltd.' },
-  { label: 'Space mix', value: 'Offices · High-street retail · Terrace dining' },
+const facts = [
+  ['Location', 'Sabarmati Riverfront, Ahmedabad'],
+  ['Spaces', 'Offices, retail and terrace dining'],
+  ['Saleable area', '11.75 lakh sq ft'],
+  ['Height', '66.13 m, ground plus 17 floors'],
+  ['Width', '130 m along the river'],
+  ['Basements', 'Four'],
+  ['Developers', 'E-City Ventures and Suncity Projects Pvt. Ltd.'],
+  ['Land', 'Leased for 99 years from January 2027'],
+] as const
+
+const faqs: Faqs = [
+  ['What is Oppier?', 'Oppier is the short name of The Opportunity Pier, a commercial tower on the Sabarmati Riverfront in Ahmedabad. Its website is oppier.in.'],
+  ['Who is developing The Opportunity Pier?', 'E-City Ventures and Suncity Projects Pvt. Ltd.'],
+  ['Who is the architect?', 'Blocher Partners. Ducon Consultants is the structural consultant and Aashir Engineering the MEPF consultant.'],
+  ['Is the land freehold or leased?', 'The plot was allotted by the Sabarmati Riverfront Development Corporation Ltd, and the land is leased for 99 years from January 2027.'],
 ]
 
-export default function AboutPage() {
+export default function Page() {
   return (
-    <>
-      <InnerHeader />
-      <main className="inner-page">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-
-        <section className="ip-hero">
-          <div className="wrap">
-            <Breadcrumb crumbs={[{ label: 'About' }]} />
-            <h1 className="ip-h1">About The Opportunity Pier</h1>
-            <p className="ip-lead">The Opportunity Pier is a 130-metre Grade A commercial landmark on the Sabarmati Riverfront in Ahmedabad — a development that places office, retail and dining in the only location in the city where every floor commands a river view.</p>
-          </div>
-        </section>
-
-        {/* Project at a glance */}
-        <section className="ip-section wrap">
-          <h2 className="ip-h2">The project at a glance</h2>
-          <dl className="ip-spec-grid">
-            {milestones.map(m => (
-              <div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>
-            ))}
-          </dl>
-        </section>
-
-        {/* Vision */}
-        <section className="ip-section ip-alt">
-          <div className="wrap ip-prose">
-            <h2 className="ip-h2">The vision</h2>
-            <p>The Sabarmati Riverfront is Ahmedabad's most significant public infrastructure project — eleven kilometres of developed waterfront that has transformed the western bank of the river into a destination. The Opportunity Pier was conceived to give that destination a commercial anchor: a building that belongs to the river rather than merely overlooking it.</p>
-            <p>At 130 metres wide and 66 metres tall, the building's glazed curtain wall reads as a continuation of the water's edge. The copper bands that articulate the façade reference the colour the Sabarmati turns at sunrise and sunset — moments the building is designed to frame.</p>
-            <p>Ahmedabad's commercial market has historically been fragmented between the traditional CBD on Ashram Road and newer corridors on SG Highway. The Opportunity Pier occupies neither. It sits on the river, equidistant from both, and offers the kind of address — one that is immediately legible, visually distinctive and genuinely singular — that neither corridor can replicate.</p>
-            <h2 className="ip-h2" style={{ marginTop: '48px' }}>The developers</h2>
-            <p><strong>E-City Ventures</strong> and <strong>Suncity Projects Pvt. Ltd.</strong> are the development partners behind The Opportunity Pier. Together they bring deep experience in large-scale commercial development in Gujarat, combined with the technical and financial capability to deliver a project of this complexity and scale on the Sabarmati Riverfront.</p>
-          </div>
-        </section>
-
-        {/* Links */}
-        <section className="ip-section wrap">
-          <h2 className="ip-h2">Explore the project</h2>
-          <div className="ip-link-grid">
-            <Link href="/offices" className="ip-link-card">
-              <h3>Office Spaces →</h3>
-              <p>Grade A corporate floors with direct river views and 90,000 sq ft plates.</p>
-            </Link>
-            <Link href="/retail" className="ip-link-card">
-              <h3>Retail & Dining →</h3>
-              <p>High-street retail and terrace dining on the Sabarmati promenade.</p>
-            </Link>
-            <Link href="/location" className="ip-link-card">
-              <h3>Location →</h3>
-              <p>Central Ahmedabad, minutes from Ashram Road, GIFT City and the airport.</p>
-            </Link>
-            <Link href="/contact" className="ip-link-card">
-              <h3>Enquire →</h3>
-              <p>Request floor plans, pricing and a site visit from the sales team.</p>
-            </Link>
-          </div>
-        </section>
-
-        <section className="ip-cta-strip">
-          <div className="wrap">
-            <p>Learn more about The Opportunity Pier — speak to our team.</p>
-            <Link href="/contact" className="btn solid">Enquire Now</Link>
-          </div>
-        </section>
-      </main>
-      <Footer />
-    </>
+    <InfoPage
+      {...meta}
+      h1="About The Opportunity Pier"
+      lead="The Opportunity Pier, Oppier for short, is a commercial tower on the Sabarmati Riverfront in Ahmedabad. It brings offices, high-street retail and terrace dining together in one building, 130 metres wide and 66.13 metres tall."
+      faqTitle="About the project"
+      faqs={faqs}
+      closing="Learn more about The Opportunity Pier from the sales team."
+    >
+      <Section title="The project at a glance"><Specs rows={facts} /></Section>
+      <section className="ip-section ip-alt">
+        <div className="wrap ip-prose">
+          <h2 className="ip-h2">The building</h2>
+          <p>The tower stands directly on the waterfront, and every level overlooks the Sabarmati. Shops line the road on the lower three floors, offices fill floors 3 to 16, and three restaurants with terraces take the 17th floor.</p>
+          <p>Copper bands run along the 130-metre glazed front. Architecture is by Blocher Partners, structure by Ducon Consultants, and mechanical, electrical, plumbing and fire engineering by Aashir Engineering.</p>
+          <h2 className="ip-h2" style={{ marginTop: '48px' }}>The developers</h2>
+          <p><strong>E-City Ventures</strong> was established in 1999 and is based in Mumbai. It developed the Fun Republic malls and works with more than 400 retail, food and lifestyle operators. In Ahmedabad it developed The Bungalows.</p>
+          <p><strong>Suncity Projects</strong> has more than 30 years of experience in townships, residences, malls and offices, with over 54 projects in 17 cities. Its commercial work includes Horizon Tower in Jaipur and Suncity Business Tower in Gurugram.</p>
+        </div>
+      </section>
+      <Section title="Explore the project">
+        <LinkCards items={[
+          ['/', 'The Opportunity Pier', 'The project’s main page, with images and all amenities.'],
+          ['/offices', 'Office spaces', '1,500 to 4,000 sq ft, on floors 3 to 8.'],
+          ['/corporate-offices', 'Corporate offices', '6,500 to 16,000 sq ft, on floors 9 to 16.'],
+          ['/retail', 'Retail shops', 'Three floors of shops along the road.'],
+          ['/price-and-floor-plans', 'Price and floor plans', 'Every size in one table, with plans.'],
+          ['/location', 'Location', 'What is nearby, with distances.'],
+        ]} />
+      </Section>
+    </InfoPage>
   )
 }

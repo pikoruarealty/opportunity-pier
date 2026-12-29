@@ -13,16 +13,17 @@ import Interiors from '@/components/sections/Interiors'
 import Location from '@/components/sections/Location'
 import Gallery from '@/components/sections/Gallery'
 import Enquire from '@/components/sections/Enquire'
-import { site } from '@/lib/site'
+import JsonLd from '@/components/JsonLd'
 import { faqs } from '@/lib/content'
+import { faqSchema, pageMeta, projectSchema } from '@/lib/metadata'
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    { '@type': 'Place', name: site.name, url: site.url, address: { '@type': 'PostalAddress', streetAddress: 'Sabarmati Riverfront', addressLocality: 'Ahmedabad', addressRegion: 'Gujarat', addressCountry: 'IN' } },
-    { '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-  ],
-}
+// Not in the layout: there, a page without its own metadata would claim to be the home page.
+export const metadata = pageMeta({
+  title: 'The Opportunity Pier, Ahmedabad | Riverfront Offices & Retail',
+  description: 'The Opportunity Pier (Oppier) is a commercial tower on the Sabarmati Riverfront, Ahmedabad. Offices from 1,500 sq ft, corporate floors, retail and terrace dining.',
+  slug: '',
+  absolute: true,
+})
 
 export default function Page() {
   return (
@@ -52,7 +53,7 @@ export default function Page() {
       <SmoothScroll />
       <Motion />
       <LeadPopup />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd graph={[...projectSchema(), faqSchema(faqs)]} />
     </>
   )
 }

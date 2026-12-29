@@ -9,7 +9,7 @@ export function Project() {
       <p className="eyebrow">The project</p>
       <h2 data-lines className="statement">Offices, high-street retail and terrace dining, gathered in a single tower on the Sabarmati Riverfront.</h2>
       <div className="project-body">
-        <p data-reveal>The Opportunity Pier is a Grade A commercial development for businesses that need room: individual offices, corporate floors that stay on one level, shops along the street and restaurants at the top.</p>
+        <p data-reveal>The Opportunity Pier is a Grade A commercial development for businesses that need room: individual <a href="/offices">offices</a>, <a href="/corporate-offices">corporate floors</a> that stay on one level, <a href="/retail">shops along the street</a> and <a href="/restaurant-space">restaurants at the top</a>. See the <a href="/price-and-floor-plans">sizes, floor plans and price enquiry</a>.</p>
         <dl className="measure">
           <div><dt>Saleable area</dt><dd><span data-counter="11.75" data-suffix=" lakh sq ft">11.75 lakh sq ft</span></dd></div>
           <div><dt>Floor plate, saleable</dt><dd>About <span data-counter="90000" data-int="true" data-suffix=" sq ft">90,000 sq ft</span></dd></div>
@@ -135,15 +135,20 @@ export function Footer() {
           <nav aria-label="Spaces" data-footer-col>
             <h3>Spaces</h3>
             <a href="/offices">Offices</a>
-            <a href="/retail">Retail and dining</a>
-            <a href="/location">Location</a>
-            <a href="/about">About</a>
-            <a href="/contact">Contact</a>
+            <a href="/corporate-offices">Corporate offices</a>
+            <a href="/retail">Retail</a>
+            <a href="/restaurant-space">Restaurant space</a>
+            <a href="/price-and-floor-plans">Price and floor plans</a>
           </nav>
           <div className="footer-contact" data-footer-col>
             <h3>Connect</h3>
             <a href="/#enquire">Enquire now</a>
+            <a href="/about">About</a>
+            <a href="/location">Location</a>
+            <a href="/contact">Contact</a>
             <a href="/#faq">Questions</a>
+            <a href="/guides/saleable-area-vs-carpet-area">Saleable or carpet area?</a>
+            <a href="/guides/leasehold-vs-freehold-office">Leasehold or freehold?</a>
             <a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
             {site.phone && <a href={`tel:${site.phone}`}>{site.phone}</a>}
             {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
