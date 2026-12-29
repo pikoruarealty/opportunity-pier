@@ -4,6 +4,8 @@
  */
 export const site = {
   name: 'The Opportunity Pier',
+  /** Other names people search for. Also told to Google as the site's alternate names. */
+  alternateNames: ['Opportunity Pier', 'Oppier'],
   url: (process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === 'production' ? 'https://www.oppier.in' : 'http://localhost:4318')).replace(/\/$/, ''),
   phone: null as string | null,
   whatsapp: null as string | null,

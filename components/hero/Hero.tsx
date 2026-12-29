@@ -195,6 +195,7 @@ export default function Hero() {
         <div ref={shade} className="hero-shade" aria-hidden="true" />
         <div className="hero-copy">
           <h1>
+            <span className="clip hero-name"><span data-line><span className="rise">The Opportunity Pier, Ahmedabad</span></span></span>
             <span className="clip"><span data-line><span className="rise">The Sabarmati Riverfront</span></span></span>
             <span className="clip"><span data-line><span className="rise" style={{ animationDelay: '.12s' }}>now has a business address.</span></span></span>
           </h1>

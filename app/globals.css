@@ -906,3 +906,20 @@ form { align-items: end; }
 .lp-form { grid-template-columns: 1fr; }
 .lp-f .err, .cf-f .err, .cf-consent + .err { color: #ffb4a0; font-size: 13px; margin-top: 4px; }
 .phone-hint { margin-top: 6px; font-size: 13px; line-height: 1.45; color: rgb(198 211 205 / .72); }
+
+/* ---- SEO pages ---- */
+.hero h1 .hero-name { font: 700 clamp(12px, 1.05vw, 16px)/1.4 var(--sans), sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--copper); }
+.project-body p a, .ip-lead a, .ip-prose a, .ip-body-text a { color: var(--copper); text-underline-offset: 3px; }
+.ip-figure img { width: 100%; height: auto; display: block; }
+.ip-figure figcaption { font-size: 13px; color: rgb(195 204 214 / .7); margin-top: 12px; }
+.ip-figure + .ip-figure { margin-top: 48px; }
+.ip-plan { overflow-x: auto; background: #fff; padding: 22px; }
+.ip-plan img { min-width: 900px; }
+.ip-table-wrap { overflow-x: auto; }
+.ip-table { width: 100%; border-collapse: collapse; font-size: 15px; border: 1px solid rgb(217 180 95 / .15); }
+.ip-table th, .ip-table td { padding: 14px 20px; text-align: left; vertical-align: top; border-top: 1px solid rgb(217 180 95 / .12); color: rgb(195 204 214 / .85); }
+.ip-table thead th { font-size: 12px; letter-spacing: .06em; background: rgb(217 180 95 / .08); border-top: 0; }
+.ip-table tbody th { color: var(--ivory); font-weight: 600; }
+.ip-link-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.ip-cta-strip p { margin-inline: auto; }
+@media (max-width: 767px) { .ip-link-grid { grid-template-columns: 1fr; } }

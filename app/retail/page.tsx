@@ -1,121 +1,60 @@
-import type { Metadata } from 'next'
-import Link from 'next/link'
-import InnerHeader from '@/components/InnerHeader'
-import Breadcrumb from '@/components/Breadcrumb'
-import { Footer } from '@/components/sections/Static'
-import { pageMeta, breadcrumbSchema } from '@/lib/metadata'
-import { site } from '@/lib/site'
+import InfoPage, { Cards, LinkCards, Section, Specs } from '@/components/InfoPage'
+import Pic from '@/components/Pic'
+import { pageMeta, type Faqs } from '@/lib/metadata'
 
-export const metadata: Metadata = pageMeta({
-  title: 'High-Street Retail & Terrace Dining Space — Sabarmati Riverfront Ahmedabad',
-  description: 'Premium ground-floor retail units and riverfront terrace dining spaces at The Opportunity Pier on the Sabarmati Riverfront, Ahmedabad. Enquire for availability.',
+const meta = {
+  name: 'High-Street Retail',
   slug: 'retail',
-})
+  description: 'Shops and showrooms from 1,500 to 3,500 sq ft on three retail floors at The Opportunity Pier, Sabarmati Riverfront, Ahmedabad. Sizes, signage and handover.',
+}
+export const metadata = pageMeta({ ...meta, title: 'Retail Shops and Showrooms on Sabarmati Riverfront' })
 
-const schema = breadcrumbSchema([
-  { name: 'Home', url: site.url },
-  { name: 'Retail & Dining', url: `${site.url}/retail` },
-])
-
-const types = [
-  {
-    title: 'High-Street Retail',
-    desc: 'Ground-level units facing the riverfront promenade. Ideal for fashion, lifestyle, banking and professional-services brands looking for a prestige Ahmedabad address with built-in captive audience from the tower’s office and dining population.',
-    icon: '◈',
-  },
-  {
-    title: 'Terrace Dining',
-    desc: 'Open-air and semi-covered dining terraces with direct views across the Sabarmati and the Ahmedabad skyline. The only riverfront dining location of this scale in the city — suited to restaurant groups, cafés and lounge operators.',
-    icon: '◉',
-  },
-  {
-    title: 'Corporate Dining & Amenity',
-    desc: 'Internal food-and-beverage units catering to the corporate population within the tower, offering opportunity for established brands to open a secondary location in a high-footfall, captive-customer environment.',
-    icon: '◎',
-  },
-]
+const specs = [
+  ['Ground floor shops', '1,500 to 2,500 sq ft'],
+  ['1st and 2nd floor shops', '1,500 to 3,500 sq ft'],
+  ['Area basis', 'Saleable area'],
+  ['Frontage', 'Along the full building, 1.5 m from the road'],
+  ['Escalators', '4 serving the retail floors'],
+  ['Parking', '410 cars and 250 two-wheelers'],
+] as const
 
 const reasons = [
-  'Only riverfront high-street retail address in Ahmedabad',
-  'Captive daily footfall from corporate floors above',
-  '11 kilometres of Sabarmati Riverfront promenade at the door',
-  'Direct visibility to river and skyline',
-  'Part of a Grade A mixed-use landmark — not a standalone strip',
-  'Ahmedabad\'s fastest-growing corporate corridor',
+  ['Offices above the shops', 'Floors 3 to 16 are offices, so the people who work upstairs pass the shops every day.'],
+  ['Restaurants at the top', 'Escalators run up to the 17th floor, where three restaurants bring visitors in the evening too.'],
+  ['The riverfront', 'The Sabarmati Riverfront runs for 11.25 km through the city, with open spaces, sports facilities and event venues.'],
+] as const
+
+const faqs: Faqs = [
+  ['What sizes are the shops?', 'Ground-floor shops are 1,500 to 2,500 sq ft. Shops on the 1st and 2nd floors are 1,500 to 3,500 sq ft. All sizes are saleable area.'],
+  ['Can retailers install their own signage?', 'Ground-floor retailers can install signage on their shopfronts. On the first and second floors, signage goes in earmarked spaces and needs prior approval.'],
+  ['What is included at handover?', 'Finished floors, finished toilets and painted walls are included. Air-conditioning, false ceiling, lights and fixtures are not.'],
+  ['Is the property freehold or leasehold?', 'It is leasehold. The plot was allotted by the Sabarmati Riverfront Development Corporation Ltd, and the land is leased for 99 years from January 2027.'],
 ]
 
-export default function RetailPage() {
+export default function Page() {
   return (
-    <>
-      <InnerHeader />
-      <main className="inner-page">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-
-        <section className="ip-hero">
-          <div className="wrap">
-            <Breadcrumb crumbs={[{ label: 'Retail & Dining' }]} />
-            <h1 className="ip-h1">High-Street Retail &amp;<br />Riverfront Dining Spaces</h1>
-            <p className="ip-lead">The Opportunity Pier's ground-level and terrace spaces offer the only riverfront retail and dining address on the Sabarmati — with direct promenade frontage and a captive corporate audience of thousands daily.</p>
-            <div className="ip-ctas">
-              <Link href="/contact" className="btn solid">Enquire About Retail</Link>
-              <Link href="/offices" className="btn outline">Office Spaces</Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Space types */}
-        <section className="ip-section wrap">
-          <h2 className="ip-h2">Space types available</h2>
-          <div className="ip-type-grid">
-            {types.map(t => (
-              <article key={t.title} className="ip-type-card">
-                <span className="ip-type-icon" aria-hidden="true">{t.icon}</span>
-                <h3>{t.title}</h3>
-                <p>{t.desc}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Why section */}
-        <section className="ip-section ip-alt">
-          <div className="wrap">
-            <h2 className="ip-h2">Why open here</h2>
-            <ul className="ip-reason-list">
-              {reasons.map(r => <li key={r}>{r}</li>)}
-            </ul>
-            <p className="ip-note">Detailed leasing terms, unit sizes and floor plans are available on request. Availability is limited — enquire early.</p>
-            <Link href="/contact" className="btn solid" style={{ marginTop: '24px', display: 'inline-flex' }}>Request Retail Availability</Link>
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section className="ip-section wrap">
-          <h2 className="ip-h2">Retail & dining — common questions</h2>
-          <div className="ip-faq">
-            <details open>
-              <summary>What categories of retail are suitable for The Opportunity Pier?</summary>
-              <p>Fashion, lifestyle, banking, professional services, food and beverage, cafés, fine dining, casual dining, and wellness — the mix is designed around serving both the tower's occupiers and the Sabarmati Riverfront's visitors.</p>
-            </details>
-            <details>
-              <summary>Is outdoor riverfront dining space available?</summary>
-              <p>Yes — the terrace dining units have direct outdoor frontage with Sabarmati river views. These are among the only purpose-built riverfront dining spaces in Ahmedabad.</p>
-            </details>
-            <details>
-              <summary>Can retail units be subdivided or combined?</summary>
-              <p>Unit configurations, minimum and maximum sizes are available on enquiry. The design accommodates a range of footprint requirements.</p>
-            </details>
-          </div>
-        </section>
-
-        <section className="ip-cta-strip">
-          <div className="wrap">
-            <p>Interested in retail or dining space at The Opportunity Pier?</p>
-            <Link href="/contact" className="btn solid">Talk to our leasing team</Link>
-          </div>
-        </section>
-      </main>
-      <Footer />
-    </>
+    <InfoPage
+      {...meta}
+      h1={<>Retail Shops and Showrooms<br />on the Sabarmati Riverfront</>}
+      lead="The Opportunity Pier has three floors of high-street retail, from the ground to the 2nd floor. Shops range from 1,500 to 3,500 sq ft saleable area, with shopfronts along the full building frontage, 1.5 metres from the road."
+      ctas={[{ href: '/contact', label: 'Enquire About Retail' }, { href: '/restaurant-space', label: 'Restaurant Space' }]}
+      faqTitle="Retail questions"
+      faqs={faqs}
+      closing="Looking for a shop or showroom in central Ahmedabad?"
+      closingLabel="Request Retail Availability"
+    >
+      <Section title="Retail at a glance"><Specs rows={specs} /></Section>
+      <Section title="Why retailers look at this address" alt><Cards items={reasons} /></Section>
+      <section className="ip-section"><div className="wrap">
+        <figure className="ip-figure"><Pic name="retail" w={1672} h={941} alt="Glazed shopfronts at The Opportunity Pier beneath a slatted screen and planting" /><figcaption>Retail frontage. Architectural representation.</figcaption></figure>
+      </div></section>
+      <Section title="Explore more" alt>
+        <LinkCards items={[
+          ['/restaurant-space', 'Restaurant space', 'Three restaurants with river-facing terraces on the 17th floor.'],
+          ['/price-and-floor-plans', 'Price and sizes', 'All unit sizes in one table, and how to get a price.'],
+          ['/location', 'Location', 'What is nearby, with distances.'],
+        ]} />
+      </Section>
+    </InfoPage>
   )
 }
