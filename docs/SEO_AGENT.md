@@ -116,6 +116,15 @@ Write the way the site does: short sentences, plain words, no sales talk, "sq ft
 - Never touch forms, the popup, codes, emails, enquiry delivery, analytics, the privacy notice, the look, packages, settings, `scripts/`, `.github/` or the `docs/SEO_*.md` files. `scripts/seo-guard.mjs` lists the files you may touch, and stops the run otherwise. Never weaken a check.
 - Never write two pages for the same search, or a page that says nothing new.
 
+## What the owner decided (30 December 2026)
+
+Keep these in every text you write or change, and never undo them:
+
+- **Feet beside metres.** Every figure in metres also has feet: "130 metres (427 ft)", "4,420 sq m (47,577 sq ft)". Kilometres stay alone.
+- **No Instagram,** neither a link nor a mention, in structured data and `llms.txt` too.
+- **The Project paragraph on the home page** (`Project` in `components/sections/Static.tsx`) has one link only, to `/price-and-floor-plans`. Put other internal links elsewhere.
+- **"Schedule a visit",** never "Arrange a visit".
+
 ## Getting quoted by AI assistants
 
 - Put a direct answer of 40 to 60 words at the top of key pages, and a complete, short answer under every question.
