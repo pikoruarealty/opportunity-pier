@@ -896,3 +896,5 @@ form { align-items: end; }
 .lp-chip.active { color: var(--ivory); }
 @media (max-width: 560px) { .lp-backdrop { align-items: flex-end; overflow: hidden; } .lp-backdrop .lp-card { margin-block: 0; } .lp-card.lp-card-smart { overflow: hidden auto; overscroll-behavior: contain; } .lp-topbar .lp-close { margin-left: auto; } }
 .lp-done-step .lp-check-wrap + .lp-title { margin-bottom: 10px; } .lp-done-sub { max-width: none; font-size: 15px; margin-bottom: 26px; }
+/* Room for the X: name and place stay on one line each. */
+.lp-topbar-name, .lp-topbar-loc { white-space: nowrap; } .lp-topbar:has(.lp-close) .lp-topbar-loc { letter-spacing: .06em; }
