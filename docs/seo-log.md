@@ -4,6 +4,42 @@ Every SEO change, with the period to compare against and a day to check what it 
 
 The website went live in the last week of December 2026, and Google Analytics was added on 30 December 2026, so the first entries have little or nothing to compare against.
 
+### 2026-12-30: What happens after an enquiry, on the contact page
+- **Pages:** /contact
+- **Change:** Four short questions under the form: what happens after sending, what to write, visits, and what can be seen beforehand. Links to price and floor plans and to corporate offices. The note beside the form no longer says that floor plans are only for registered enquirers, because the site shows them.
+- **Why:** Aimed directly at enquiries. The form asks for a one-time code, which the page did not explain beforehand, and one sentence contradicted the page with the floor plans.
+- **Metric to watch:** Enquiries sent from /contact, compared with how many people open it.
+- **Baseline:** 30 November to 27 December 2026. No Analytics data yet.
+- **Check on:** 2027-01-30
+- **Result:**
+
+### 2026-12-30: Size, price, papers and visits answered on the offices page
+- **Pages:** /offices
+- **Change:** A section "Which size fits your team?", questions on cost, visits and papers, and links to the three guides.
+- **Why:** Google already shows this page, but people rarely choose it. A buyer wants to know about price, papers and visits early, and our page did not say how to get a price or a visit until the end.
+- **Metric to watch:** Clicks and searches for /offices, and enquiries by people who arrive there.
+- **Baseline:** 30 November to 27 December 2026. Very little data.
+- **Check on:** 2027-01-30
+- **Result:**
+
+### 2026-12-30: Project name and parking on the location page
+- **Pages:** /location
+- **Change:** The title and main heading now start with the project's name. New section "Parking and arriving", and questions on parking and Ashram Road.
+- **Why:** The heading did not name the project, although the page is meant for the name with "location". Parking is something buyers ask about, and this page did not mention it.
+- **Metric to watch:** Position and click-through rate for "opportunity pier location" on /location
+- **Baseline:** 30 November to 27 December 2026. Very little data.
+- **Check on:** 2027-01-30
+- **Result:**
+
+### 2026-12-30: New guide on how much office space a team needs
+- **Pages:** /guides/office-size-for-your-team
+- **Change:** A guide that turns a number of people into saleable area, with two tables, linked from /offices.
+- **Why:** The guides we read for this question give a figure per person, but not what it means on a price list in saleable area. No page of ours answered it.
+- **Metric to watch:** Whether the page is indexed, the searches it appears for, and enquiries by people who arrive there.
+- **Baseline:** No data yet.
+- **Check on:** 2027-01-30
+- **Result:**
+
 ### 2026-12-29: The project name, in every spelling, on the home page
 - **Pages:** /
 - **Change:** The main heading and the title carry "The Opportunity Pier, Ahmedabad". "Oppier" is in the description, in the structured data and in llms.txt as another name of the same project.
