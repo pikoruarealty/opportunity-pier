@@ -66,11 +66,12 @@ video.hero-film { opacity: 0; } video.hero-film[data-on] { opacity: 1; }
 .hero::before, .hero::after { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 108px; background: linear-gradient(rgb(6 36 31 / .6), rgb(6 36 31 / 0)); pointer-events: none; }
 .hero::after { inset: auto 0 0; height: 34%; background: linear-gradient(rgb(6 36 31 / 0), rgb(6 36 31 / .6)); }
 .hero-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 72% 78% at 4% 20%, rgb(6 36 31 / .86), rgb(6 36 31 / .56) 45%, rgb(6 36 31 / 0)); pointer-events: none; }
-.hero-copy { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); top: calc(var(--head) + 4svh); }
+.hero-copy { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); top: 0; padding-top: calc(var(--head) + 5svh); }
 .hero h1 { font-weight: 400; letter-spacing: 0; text-wrap: wrap; }
 .hero h1 > span { display: block; }
-.hero h1 .hero-name { font: 700 clamp(12px, 1.05vw, 16px)/1.4 var(--sans), sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--copper); }
-.hero h1 .hero-line { margin-top: clamp(14px, 2.4svh, 24px); font: 400 clamp(2.1rem, min(4.3vw, 8svh), 5.2rem)/1.12 var(--headline), var(--serif), serif; animation-delay: .1s; }
+/* Level with the menu. The logo takes this place once people scroll. */
+.hero h1 .hero-name { position: absolute; left: 0; top: 0; height: var(--head); display: flex; align-items: center; font: 600 max(min(16px, 4.3vw), min(1.3vw, 20px))/1.2 var(--sans), sans-serif; letter-spacing: .01em; white-space: nowrap; color: var(--copper); }
+.hero h1 .hero-line { font: 400 clamp(2.1rem, min(4.3vw, 8svh), 5.2rem)/1.12 var(--headline), var(--serif), serif; animation-delay: .1s; }
 .hero-follow { margin-top: clamp(16px, 2.8svh, 30px); }
 .hero-follow p { max-width: 44ch; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.6; }
 .hero-follow .btn { margin-top: clamp(20px, 3.4svh, 34px); min-width: 190px; }
@@ -90,12 +91,12 @@ video.hero-film { opacity: 0; } video.hero-film[data-on] { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .hero-scroll[data-show] svg { animation: scroll-sign 1.8s ease-in-out infinite; } @keyframes scroll-sign { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(6px); } } }
 @media (max-aspect-ratio: 1/1) {
   .hero-film { object-position: 50% 100%; }
-  .hero-copy { top: calc(var(--head) + 1.5svh); }
+  .hero-copy { padding-top: calc(var(--head) + 2.5svh); }
   .hero h1 .hero-line { font-size: clamp(1.8rem, 8.6vw, 4.2rem); text-wrap: balance; } .hero h1 br { display: none; }
   .hero-shade { background: linear-gradient(rgb(6 36 31 / .8), rgb(6 36 31 / .6) 40%, rgb(6 36 31 / 0) 62%); }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .hero { min-height: 340px; } .hero-scroll { bottom: 2px; padding: 4px 12px; grid-auto-flow: column; align-items: center; } .hero-copy { top: 52px; } .hero h1 .hero-line { font-size: 9svh; margin-top: 8px; }
+  .hero { min-height: 340px; } .hero-scroll { bottom: 2px; padding: 4px 12px; grid-auto-flow: column; align-items: center; } .hero-copy { padding-top: calc(var(--head) + 4px); } .hero h1 .hero-line { font-size: 9svh; }
   .hero-follow { margin-top: 10px; } .hero-follow p { font-size: 13px; } .hero-follow .btn { margin-top: 12px; min-height: 42px; }
 }
 
