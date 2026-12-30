@@ -11,4 +11,5 @@ export const routes: { path: string; updated: string; priority: number; images?:
   { path: '/contact', updated: '2026-12-29', priority: 0.7 },
   { path: '/guides/saleable-area-vs-carpet-area', updated: '2026-12-29', priority: 0.6 },
   { path: '/guides/leasehold-vs-freehold-office', updated: '2026-12-29', priority: 0.6 },
+  { path: '/privacy', updated: '2026-12-30', priority: 0.2 },
 ]

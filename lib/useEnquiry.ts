@@ -9,6 +9,8 @@ async function post(url: string, body: Body): Promise<{ ok: boolean; d: Reply }>
   const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   return { ok: r.ok, d: await r.json().catch(() => ({})) }
 }
+/** Sent on `window` once an enquiry is saved, whichever form it came from. components/Analytics.tsx counts it. */
+export const LEAD_SAVED = 'lead-saved'
 const OFFLINE = 'We could not connect. Check your connection and try again.'
 
 /** Details, then OTP, then save. Shared by every enquiry form so none of them can skip a check. */
@@ -46,6 +48,8 @@ export function useEnquiry(onSent?: () => void) {
     const { ok, d } = await post('/api/enquiry', { ...body.current, verifyToken: token })
     if (ok) {
       try { localStorage.setItem('lp-done', String(Date.now())) } catch { /* private mode */ }
+      // A filled trap field means a bot: the server says ok but saves nothing.
+      if (!body.current.company_website) dispatchEvent(new Event(LEAD_SAVED))
       setStep('sent'); onSent?.()
       return
     }

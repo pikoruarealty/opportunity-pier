@@ -27,6 +27,7 @@ All sizes are saleable area, which here is twice the built-up area. Details are 
 - [Location](https://www.oppier.in/location)
 - [About and developers](https://www.oppier.in/about)
 - [Contact](https://www.oppier.in/contact)
+- [Privacy notice](https://www.oppier.in/privacy)
 
 ## Guides
 

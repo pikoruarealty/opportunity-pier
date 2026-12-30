@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Manrope } from 'next/font/google'
+import Analytics from '@/components/Analytics'
 import { site } from '@/lib/site'
 import './globals.css'
 
@@ -15,5 +16,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#06241f' }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en-IN" className={`${serif.variable} ${sans.variable}`}><body>{children}</body></html>
+  return <html lang="en-IN" className={`${serif.variable} ${sans.variable}`}><body>{children}<Analytics /></body></html>
 }

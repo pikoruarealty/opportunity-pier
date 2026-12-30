@@ -37,6 +37,10 @@ cp .env.example .env.local
 
 If both enquiry destinations are configured, the webhook takes precedence. Never commit `.env.local` or submitted enquiry data.
 
+## Analytics
+
+Google Analytics 4 (`components/Analytics.tsx`, ID in `lib/site.ts`) counts visits on the real domain only, and sends `generate_lead` when an enquiry is saved. `/privacy` describes what the site collects: keep it in step with the forms and services.
+
 ## Commands
 
 ```bash
