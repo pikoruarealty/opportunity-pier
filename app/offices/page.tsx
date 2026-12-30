@@ -14,13 +14,13 @@ const specs = [
   ['Corner offices', 'Around 4,000 sq ft, with river views'],
   ['Corporate floors', 'Floors 9 to 16, 6,500 to 16,000 sq ft'],
   ['Floor plate', 'About 90,000 sq ft saleable'],
-  ['Building', 'Ground plus 17 floors, 66.13 m tall'],
+  ['Building', 'Ground plus 17 floors, 66.13 m (217 ft) tall'],
   ['Parking', '410 cars and 250 two-wheelers, 4 basements'],
   ['Elevators', '12 high-speed, including service'],
 ] as const
 
 const features = [
-  ['The river from your desk', 'The building stands directly on the waterfront, and its glazed front runs for 130 metres along the river.'],
+  ['The river from your desk', 'The building stands directly on the waterfront, and its glazed front runs for 130 metres (427 ft) along the river.'],
   ['A terrace on the 3rd floor', 'The 3rd floor has a landscaped terrace overlooking the Sabarmati.'],
   ['Gym, cafeteria and restaurants', 'A common gym and cafeteria are on the 17th floor, next to three restaurants with terrace seating.'],
   ['Building systems', 'CCTV and access control, a building management system, high-speed fibre, and power backup for the common areas.'],

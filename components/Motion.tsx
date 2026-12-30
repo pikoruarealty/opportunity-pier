@@ -42,7 +42,7 @@ export default function Motion() {
       })
 
       /* 4. Stat measure rows: stagger reveal on enter */
-      gsap.utils.toArray<HTMLElement>('.measure > div').forEach((el, i) => {
+      gsap.utils.toArray<HTMLElement>('.measure:not(.floor-facts) > div').forEach((el, i) => {
         gsap.from(el, {
           opacity: 0, y: 18,
           scrollTrigger: { trigger: el, start: 'top 90%', once: true },
@@ -109,7 +109,7 @@ export default function Motion() {
       const eImg = document.querySelector<HTMLElement>('.enquire-visual img')
       if (eImg) gsap.fromTo(eImg, { scale: 1.12, yPercent: -3 }, { scale: 1, yPercent: 3, ease: 'none', scrollTrigger: { trigger: '.enquire', start: 'top bottom', end: 'bottom top', scrub: true } })
 
-      /* 11. Footer: headline lines, columns, giant wordmark */
+      /* 11. Footer: headline lines, columns */
       const footer = document.querySelector('.footer')
       if (footer) {
         const tl = gsap.timeline({ scrollTrigger: { trigger: '.footer-cta', start: 'top 80%', once: true } })
@@ -117,7 +117,6 @@ export default function Motion() {
           .from('.footer-cta h2', { opacity: 0, y: 60, duration: 1.1, ease: 'power3.out' }, '-=0.3')
           .from('.footer-cta-actions .btn', { opacity: 0, y: 20, stagger: 0.1, duration: 0.7, ease: 'power3.out' }, '-=0.6')
         gsap.from('[data-footer-col]', { opacity: 0, y: 30, stagger: 0.1, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.footer-grid', start: 'top 85%', once: true } })
-        gsap.fromTo('[data-footer-mark]', { yPercent: 40, opacity: 0.2 }, { yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.footer-mark', start: 'top 105%', end: 'bottom 85%', scrub: 0.6 } })
       }
 
       /* 12. Magnetic buttons (fine pointers only) */

@@ -6,7 +6,7 @@ import Pic from '@/components/Pic'
 const rooms = [
   { src: 'office', title: 'A desk by the water', text: 'Individual offices, with glazing that carries daylight deep into the room.', alt: 'Concept office with desks beside full-height windows over the river' },
   { src: 'corporate', title: 'A company on one level', text: 'Corporate floors with space for teams, meeting rooms and places to pause.', alt: 'Concept corporate floor with curved glass meeting rooms and lounge seating' },
-  { src: 'cafeteria', title: 'Lunch on the 17th floor', text: 'A common cafeteria, alongside the gym and three terrace restaurants.', alt: 'Concept cafeteria with long banquette and river views' },
+  { src: 'cafe', title: 'Lunch on the 17th floor', text: 'A common cafeteria, alongside the gym and three terrace restaurants.', alt: 'Concept cafeteria with marble tables, velvet chairs and a green marble coffee counter, high above the river' },
 ] as const
 
 export default function Interiors() {

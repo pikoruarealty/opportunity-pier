@@ -45,7 +45,7 @@ function isRun(digits: string) {
 
 export function phoneError(input: string) {
   const phone = parsePhone(input)
-  if (!phone) return 'Enter a valid mobile number. Outside India, start with your country code, such as +1 or +971.'
+  if (!phone) return 'Enter a valid mobile number. Outside India, choose your country first.'
   const p = phone.number
   // Only obvious placeholders: real "VIP" numbers repeat digits too, and the OTP is the actual proof.
   if (/(\d)\1{7}/.test(p) || /^(\d)\1+$/.test(p) || isRun(p)) return 'This does not look like a real number. Enter the mobile number you use.'

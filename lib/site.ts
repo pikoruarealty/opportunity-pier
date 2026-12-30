@@ -13,5 +13,4 @@ export const site = {
   rera: null as string | null,
   /** Google Analytics 4 measurement ID. It is public. The privacy notice (app/privacy) mentions Google Analytics. */
   ga4: 'G-WPQBVEZMS8',
-  instagram: 'https://www.instagram.com/the_opportunitypier',
 }

@@ -1,8 +1,11 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import type { EnquiryErrors } from '@/lib/enquiry'
 import { useEnquiry } from '@/lib/useEnquiry'
+import { usePopup } from '@/lib/popup'
 import OtpStep from './OtpStep'
+import PhoneField from './PhoneField'
 
 /* ─── Budget options per property + transaction ─── */
 const BUDGETS: Record<string, Record<string, string[]>> = {
@@ -26,10 +29,10 @@ const INTEREST: Record<string, string> = { Office: 'Office spaces', Showroom: 'H
 const DEFAULT_BUDGET = ['Below ₹1 Cr', '₹1 Cr – ₹3 Cr', '₹3 Cr – ₹6 Cr', '₹6 Cr+', 'Flexible / TBD']
 
 type Qual = {
-  propertyType: string; transaction: string; budget: string; area: string
+  propertyType: string; transaction: string; budget: string
   employees: string; fbExperience: string
 }
-const EMPTY: Qual = { propertyType: '', transaction: '', budget: '', area: '', employees: '', fbExperience: '' }
+const EMPTY: Qual = { propertyType: '', transaction: '', budget: '', employees: '', fbExperience: '' }
 
 /* ─── Chip group ─── */
 function Chips({ opts, val, set }: { opts: string[]; val: string; set: (v: string) => void }) {
@@ -59,13 +62,14 @@ type Step = 'q1' | 'q2' | 'q3' | 'contact' | 'otp' | 'done'
 const FLOW: Step[] = ['q1', 'q2', 'q3', 'contact', 'otp', 'done']
 
 export default function LeadPopup() {
-  const [show, setShow]     = useState(false)
+  const popup               = usePopup(usePathname())
+  const { show }            = popup
   const [page, setStep]     = useState<Step>('q1')
   const [q, setQ]           = useState<Qual>(EMPTY)
   const [name, setName]     = useState('')
   const [phone, setPhone]   = useState('')
   const [email, setEmail]   = useState('')
-  const flow = useEnquiry(() => setTimeout(() => setShow(false), 9000))
+  const flow = useEnquiry(() => setTimeout(popup.finish, 9000))
   const { errors } = flow
   const nameRef             = useRef<HTMLInputElement>(null)
 
@@ -74,19 +78,7 @@ export default function LeadPopup() {
 
   const card = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const done = () => { try { const t = Number(localStorage.getItem('lp-done')); return t > 0 && Date.now() - t < 30 * 864e5 } catch { return false } }
-    if (done()) return
-    const t = setTimeout(() => { if (!done()) setShow(true) }, 12000)
-    const sent = () => { clearTimeout(t); setShow(false) }
-    // Never cover the enquiry form while someone is filling it in.
-    const started = () => clearTimeout(t)
-    addEventListener('enquiry-sent', sent)
-    addEventListener('enquiry-started', started)
-    return () => { clearTimeout(t); removeEventListener('enquiry-sent', sent); removeEventListener('enquiry-started', started) }
-  }, [])
-
-  /* The popup is required: keep keyboard focus inside it. */
+  /* Keep keyboard focus inside it. */
   useEffect(() => {
     if (!show) return
     const el = card.current
@@ -142,10 +134,10 @@ export default function LeadPopup() {
     flow.submit({
       name, phone, email,
       interest: INTEREST[q.propertyType] ?? 'Not sure yet',
-      size: q.area || '',
+      size: '',
       message: [
         `Space: ${q.propertyType}`, `Transaction: ${q.transaction}`,
-        `Budget: ${q.budget}`, `Area: ${q.area}`,
+        `Budget: ${q.budget}`,
         q.employees ? `Employees: ${q.employees}` : '',
         q.fbExperience ? `F&B: ${q.fbExperience}` : '',
       ].filter(Boolean).join('\n'),
@@ -168,6 +160,7 @@ export default function LeadPopup() {
           <img src="/brand/emblem-gold.svg" width={22} height={22} alt="" />
           <span className="lp-topbar-name">The Opportunity Pier</span>
           <span className="lp-topbar-loc">Sabarmati Riverfront, Ahmedabad</span>
+          {popup.closable && step !== 'done' && <button type="button" className="lp-close" aria-label="Close" onClick={popup.dismiss}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" /></svg></button>}
         </div>
 
         {/* Progress */}
@@ -214,17 +207,12 @@ export default function LeadPopup() {
             </div>
           )}
 
-          {/* Q3 — Budget + Area */}
+          {/* Q3 — Budget */}
           {step === 'q3' && (
             <div className="lp-step lp-step-enter">
               <p className="lp-qnum">Question 3 of 3</p>
               <h2 className="lp-title" tabIndex={-1}>What is your {q.transaction === 'Lease' ? 'monthly rental' : 'investment'} budget?</h2>
               <Chips opts={budgetOpts} val={q.budget} set={qset('budget')} />
-              <div className="lp-cond">
-                <p className="lp-cond-label">Approximate area needed?</p>
-                <Chips opts={['Below 500 sq ft', '500 – 1,000 sq ft', '1,000 – 2,000 sq ft', '2,000 – 5,000 sq ft', '5,000+ sq ft']}
-                  val={q.area} set={qset('area')} />
-              </div>
               <div className="lp-nav">
                 <button className="lp-back" type="button" onClick={back}>← Back</button>
                 <button className="lp-btn lp-btn-sm" type="button" disabled={!q.budget} onClick={next}>Enter Details →</button>
@@ -246,8 +234,8 @@ export default function LeadPopup() {
                 </div>
                 <div className="lp-f">
                   <label htmlFor="lp-phone">Mobile number *</label>
-                  <input id="lp-phone" type="tel" required placeholder="Your mobile number" value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" maxLength={24} {...a('phone')} />
-                  {errFor('phone') || <p className="phone-hint">Outside India? Start with your country code, such as +1 or +971.</p>}
+                  <PhoneField id="lp-phone" placeholder="Your mobile number" onChange={setPhone} invalid={!!errors.phone} describedBy={errors.phone ? 'lp-phone-e' : undefined} />
+                  {errFor('phone')}
                 </div>
                 <div className="lp-f">
                   <label htmlFor="lp-email">Email *</label>
@@ -278,12 +266,7 @@ export default function LeadPopup() {
               </div>
               <h2 className="lp-title" tabIndex={-1}>Thank you, {name.trim().split(' ')[0]}.</h2>
               <p className="lp-sub lp-done-sub">Your details are verified and your enquiry is with our team.</p>
-              <ol className="lp-next">
-                <li><span>1</span>A property consultant calls you on the number you gave.</li>
-                <li><span>2</span>We share floor plans, availability and pricing for your space.</li>
-                <li><span>3</span>We arrange a visit to the site at a time that suits you.</li>
-              </ol>
-              <button className="lp-btn" type="button" onClick={() => { document.body.style.overflow = ''; setShow(false) }}>Continue to the website →</button>
+              <button className="lp-btn" type="button" onClick={popup.finish}>Continue to the website →</button>
             </div>
           )}
 

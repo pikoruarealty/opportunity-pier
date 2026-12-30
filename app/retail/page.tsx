@@ -13,7 +13,7 @@ const specs = [
   ['Ground floor shops', '1,500 to 2,500 sq ft'],
   ['1st and 2nd floor shops', '1,500 to 3,500 sq ft'],
   ['Area basis', 'Saleable area'],
-  ['Frontage', 'Along the full building, 1.5 m from the road'],
+  ['Frontage', 'Along the full building, 1.5 m (5 ft) from the road'],
   ['Escalators', '4 serving the retail floors'],
   ['Parking', '410 cars and 250 two-wheelers'],
 ] as const
@@ -36,7 +36,7 @@ export default function Page() {
     <InfoPage
       {...meta}
       h1={<>Retail Shops and Showrooms<br />on the Sabarmati Riverfront</>}
-      lead="The Opportunity Pier has three floors of high-street retail, from the ground to the 2nd floor. Shops range from 1,500 to 3,500 sq ft saleable area, with shopfronts along the full building frontage, 1.5 metres from the road."
+      lead="The Opportunity Pier has three floors of high-street retail, from the ground to the 2nd floor. Shops range from 1,500 to 3,500 sq ft saleable area, with shopfronts along the full building frontage, 1.5 metres (5 ft) from the road."
       ctas={[{ href: '/contact', label: 'Enquire About Retail' }, { href: '/restaurant-space', label: 'Restaurant Space' }]}
       faqTitle="Retail questions"
       faqs={faqs}

@@ -12,8 +12,8 @@ const facts = [
   ['Location', 'Sabarmati Riverfront, Ahmedabad'],
   ['Spaces', 'Offices, retail and terrace dining'],
   ['Saleable area', '11.75 lakh sq ft'],
-  ['Height', '66.13 m, ground plus 17 floors'],
-  ['Width', '130 m along the river'],
+  ['Height', '66.13 m (217 ft), ground plus 17 floors'],
+  ['Width', '130 m (427 ft) along the river'],
   ['Basements', 'Four'],
   ['Developers', 'E-City Ventures and Suncity Projects Pvt. Ltd.'],
   ['Land', 'Leased for 99 years from January 2027'],
@@ -31,7 +31,7 @@ export default function Page() {
     <InfoPage
       {...meta}
       h1="About The Opportunity Pier"
-      lead="The Opportunity Pier, Oppier for short, is a commercial tower on the Sabarmati Riverfront in Ahmedabad. It brings offices, high-street retail and terrace dining together in one building, 130 metres wide and 66.13 metres tall."
+      lead="The Opportunity Pier, Oppier for short, is a commercial tower on the Sabarmati Riverfront in Ahmedabad. It brings offices, high-street retail and terrace dining together in one building, 130 metres (427 ft) wide and 66.13 metres (217 ft) tall."
       faqTitle="About the project"
       faqs={faqs}
       closing="Learn more about The Opportunity Pier from the sales team."
@@ -41,7 +41,7 @@ export default function Page() {
         <div className="wrap ip-prose">
           <h2 className="ip-h2">The building</h2>
           <p>The tower stands directly on the waterfront, and every level overlooks the Sabarmati. Shops line the road on the lower three floors, offices fill floors 3 to 16, and three restaurants with terraces take the 17th floor.</p>
-          <p>Copper bands run along the 130-metre glazed front. Architecture is by Blocher Partners, structure by Ducon Consultants, and mechanical, electrical, plumbing and fire engineering by Aashir Engineering.</p>
+          <p>Copper bands run along the 130-metre (427 ft) glazed front. Architecture is by Blocher Partners, structure by Ducon Consultants, and mechanical, electrical, plumbing and fire engineering by Aashir Engineering.</p>
           <h2 className="ip-h2" style={{ marginTop: '48px' }}>The developers</h2>
           <p><strong>E-City Ventures</strong> was established in 1999 and is based in Mumbai. It developed the Fun Republic malls and works with more than 400 retail, food and lifestyle operators. In Ahmedabad it developed The Bungalows.</p>
           <p><strong>Suncity Projects</strong> has more than 30 years of experience in townships, residences, malls and offices, with over 54 projects in 17 cities. Its commercial work includes Horizon Tower in Jaipur and Suncity Business Tower in Gurugram.</p>

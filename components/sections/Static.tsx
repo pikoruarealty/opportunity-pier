@@ -1,4 +1,5 @@
 import Pic from '@/components/Pic'
+import Accordion from '@/components/Accordion'
 import { amenities, faqs } from '@/lib/content'
 import BackToTop from '@/components/BackToTop'
 import { site } from '@/lib/site'
@@ -9,11 +10,11 @@ export function Project() {
       <p className="eyebrow">The project</p>
       <h2 data-lines className="statement">Offices, high-street retail and terrace dining, gathered in a single tower on the Sabarmati Riverfront.</h2>
       <div className="project-body">
-        <p data-reveal>The Opportunity Pier is a Grade A commercial development for businesses that need room: individual <a href="/offices">offices</a>, <a href="/corporate-offices">corporate floors</a> that stay on one level, <a href="/retail">shops along the street</a> and <a href="/restaurant-space">restaurants at the top</a>. See the <a href="/price-and-floor-plans">sizes, floor plans and price enquiry</a>.</p>
+        <p data-reveal>The Opportunity Pier is a Grade A commercial development for businesses that need room: individual offices, corporate floors that stay on one level, shops along the street and restaurants at the top. See the <a href="/price-and-floor-plans">sizes, floor plans and price enquiry</a>.</p>
         <dl className="measure">
           <div><dt>Saleable area</dt><dd><span data-counter="11.75" data-suffix=" lakh sq ft">11.75 lakh sq ft</span></dd></div>
           <div><dt>Floor plate, saleable</dt><dd>About <span data-counter="90000" data-int="true" data-suffix=" sq ft">90,000 sq ft</span></dd></div>
-          <div><dt>Height</dt><dd><span data-counter="66.13" data-suffix=" m">66.13 m</span>, ground plus 17 floors</dd></div>
+          <div><dt>Height</dt><dd><span data-counter="66.13" data-suffix=" m">66.13 m</span> (217 ft), ground plus 17 floors</dd></div>
           <div><dt>Below ground</dt><dd>Four basements</dd></div>
         </dl>
       </div>
@@ -25,7 +26,7 @@ export function River() {
   return (
     <section id="river" className="river" aria-labelledby="river-h">
       <figure data-open className="river-img">
-        <Pic name="boardroom" w={1672} h={941} alt="Concept boardroom with floor-to-ceiling glazing looking across a wide river to the city" />
+        <Pic name="cabin" w={1672} h={941} alt="Concept private cabin for a business owner, with a walnut desk and floor-to-ceiling glass looking across a wide river to the city" />
         <figcaption>Concept interior. View shown for illustration.</figcaption>
       </figure>
       <div className="wrap river-copy">
@@ -98,14 +99,13 @@ export function Faq() {
           <p className="faq-note" data-reveal>Something not covered here? Tell us what you are looking for and we will come back with the details.</p>
           <a className="faq-link" href="#enquire" data-reveal>Ask the team <span aria-hidden="true">→</span></a>
         </div>
-        <div className="faq-list">{faqs.map(([q, a]) => <details key={q} name="faq" data-faq><summary>{q}</summary><p>{a}</p></details>)}</div>
+        <div className="faq-list"><Accordion items={faqs} reveal /></div>
       </div>
     </section>
   )
 }
 
 export function Footer() {
-  const year = new Date().getFullYear()
   return (
     <footer className="footer">
       <div className="wrap">
@@ -113,8 +113,7 @@ export function Footer() {
           <p className="eyebrow">The Opportunity Pier</p>
           <h2 data-footer-line>Your address<br />on the river.</h2>
           <div className="footer-cta-actions">
-            <a className="btn solid" href="/#enquire" data-magnetic>Arrange a visit</a>
-            <a className="btn line" href={site.instagram} target="_blank" rel="noopener noreferrer" data-magnetic>Follow on Instagram</a>
+            <a className="btn solid" href="/#enquire" data-magnetic>Schedule a visit</a>
           </div>
         </div>
 
@@ -149,18 +148,15 @@ export function Footer() {
             <a href="/#faq">Questions</a>
             <a href="/guides/saleable-area-vs-carpet-area">Saleable or carpet area?</a>
             <a href="/guides/leasehold-vs-freehold-office">Leasehold or freehold?</a>
-            <a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
             {site.phone && <a href={`tel:${site.phone}`}>{site.phone}</a>}
             {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
           </div>
         </div>
       </div>
 
-      <div className="footer-mark" aria-hidden="true"><span data-footer-mark>Opportunity Pier</span></div>
-
       <div className="wrap">
         <div className="footer-bar">
-          <p>&copy; {year} The Opportunity Pier. All rights reserved. <a href="/privacy">Privacy notice</a></p>
+          <p><a href="/privacy">Privacy notice</a></p>
           <BackToTop />
         </div>
         <p className="legal">

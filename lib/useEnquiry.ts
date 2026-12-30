@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { otpSubject, parsePhone, validateEnquiry, type EnquiryErrors } from './enquiry'
 
 type Body = Record<string, unknown>
-type Reply = { error?: string; errors?: EnquiryErrors; code?: string; sid?: string; token?: string }
+type Reply = { error?: string; errors?: EnquiryErrors; code?: string; sid?: string; token?: string; twice?: boolean }
 
 async function post(url: string, body: Body): Promise<{ ok: boolean; d: Reply }> {
   const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
@@ -22,6 +22,8 @@ export function useEnquiry(onSent?: () => void) {
   const [wait, setWait] = useState(0)
   const [code, setCodeValue] = useState('')
   const [target, setTarget] = useState({ to: '', byEmail: false })
+  /** The SMS provider was slow and got asked again, so two codes may arrive. */
+  const [twice, setTwice] = useState(false)
   const body = useRef<Body>({})
   const working = useRef(false)
   const otp = useRef<{ subject: string; phone: string; email: string; sid: string; at: number } | null>(null)
@@ -64,11 +66,11 @@ export function useEnquiry(onSent?: () => void) {
     if (d.code === 'otp-off') return save()
     if (!ok || !d.sid) { if (d.errors) return toForm(d, ''); setError(d.error ?? 'We could not send the OTP. Please try again.'); return }
     otp.current = { subject: otpSubject(parsed, email), phone, email, sid: d.sid, at: Date.now() }
-    setCodeValue(''); setWait(30); setStep('otp')
+    setTwice(!!d.twice); setCodeValue(''); setWait(30); setStep('otp')
   }
 
   return {
-    step, busy, error, errors, wait, code, ...target,
+    step, busy, error, errors, wait, code, twice, ...target,
     setCode(v: string) { setCodeValue(v); setError('') },
     back() { setError(''); setStep('form') },
     /** Returns the validation errors, so the form can focus the first one. */

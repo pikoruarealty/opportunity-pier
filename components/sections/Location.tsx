@@ -1,10 +1,10 @@
 'use client'
 import { useState } from 'react'
 import { places } from '@/lib/content'
+import { distance } from '@/lib/measure'
 
 type Group = keyof typeof places
 const groups = Object.keys(places) as Group[]
-const label = (km: number) => (km < 1 ? `${km * 1000} m` : `${km} km`)
 
 export default function Location() {
   const [group, setGroup] = useState<Group>('Transport')
@@ -23,7 +23,7 @@ export default function Location() {
         <ul className="distances" key={group}>
           {rows.map(([name, km], k) => (
             <li key={name}>
-              <span className="place">{name}</span><span className="km">{label(km)}</span>
+              <span className="place">{name}</span><span className="km">{distance(km)}</span>
               <span className="reach" aria-hidden="true"><i style={{ width: `${(km / max) * 100}%`, animationDelay: `${k * 45}ms` }} /></span>
             </li>
           ))}

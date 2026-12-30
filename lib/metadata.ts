@@ -58,14 +58,14 @@ export function faqSchema(faqs: Faqs) {
 export function projectSchema() {
   return [
     { '@type': 'WebSite', '@id': SITE_ID, url: site.url, name: site.name, alternateName: site.alternateNames, inLanguage: 'en-IN', publisher: { '@id': ORG_ID } },
-    { '@type': 'Organization', '@id': ORG_ID, name: site.name, alternateName: site.alternateNames, url: site.url, logo: `${site.url}/icons/android-chrome-512x512.png`, sameAs: [site.instagram] },
+    { '@type': 'Organization', '@id': ORG_ID, name: site.name, alternateName: site.alternateNames, url: site.url, logo: `${site.url}/icons/android-chrome-512x512.png` },
     {
       '@type': 'Place',
       '@id': PLACE_ID,
       name: site.name,
       alternateName: site.alternateNames,
       url: site.url,
-      description: 'A commercial tower on the Sabarmati Riverfront in Ahmedabad with offices, corporate floors, high-street retail and terrace dining. Ground plus 17 floors, 66.13 metres tall.',
+      description: 'A commercial tower on the Sabarmati Riverfront in Ahmedabad with offices, corporate floors, high-street retail and terrace dining. Ground plus 17 floors, 66.13 metres (217 ft) tall.',
       image: `${site.url}/img/og.jpg`,
       address: { '@type': 'PostalAddress', streetAddress: 'Sabarmati Riverfront', addressLocality: 'Ahmedabad', addressRegion: 'Gujarat', addressCountry: 'IN' },
     },

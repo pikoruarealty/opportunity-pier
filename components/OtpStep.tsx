@@ -16,7 +16,7 @@ export default function OtpStep({ flow }: { flow: EnquiryFlow }) {
       <p className="lp-tag">{flow.byEmail ? 'Verify your email' : 'Verify your number'}</p>
       <h3 className="lp-title lp-title-sm"><label htmlFor={id}>Enter the 6-digit OTP</label></h3>
       <p className="lp-sub">Sent to <strong>{flow.to}</strong>.{' '}
-        {flow.byEmail ? 'Check your spam folder if you do not see it.' : 'Number outside India? Go back and add your country code.'}</p>
+        {flow.twice ? 'If two codes arrive, use the newest.' : flow.byEmail ? 'Check your spam folder if you do not see it.' : 'Number outside India? Go back and choose your country.'}</p>
       <div className="lp-otp-row">
         {Array.from({ length: 6 }, (_, i) => (
           <span key={i} aria-hidden="true" className={`lp-otp-box${i === Math.min(code.length, 5) ? ' on' : ''}`}>{code[i] ?? ''}</span>

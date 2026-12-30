@@ -1,5 +1,6 @@
 import InfoPage, { Cards, LinkCards, Section } from '@/components/InfoPage'
 import { places } from '@/lib/content'
+import { distance } from '@/lib/measure'
 import { pageMeta, type Faqs } from '@/lib/metadata'
 
 const meta = {
@@ -13,7 +14,7 @@ const advantages = [
   ['The riverfront', 'Landscaped open spaces, sports facilities and event venues run for 11.25 km along the river through the city.'],
   ['Metro, rail and bus', 'The Old High Court Metro interchange is about 1.1 km away. Kalupur station is 6.4 km away and the Sabarmati Bullet Train Terminal 7.5 km.'],
   ['Hotels for visiting clients', 'The House of MG, Hyatt Regency and Fairfield by Marriott on Ashram Road are all within about 3 km.'],
-  ['Central business district', 'The Reserve Bank of India is about 800 metres away, and Ashram Road’s offices and hotels are close by.'],
+  ['Central business district', 'The Reserve Bank of India is about 800 metres (2,625 ft) away, and Ashram Road’s offices and hotels are close by.'],
 ] as const
 
 const arriving = [
@@ -26,7 +27,7 @@ const arriving = [
 const faqs: Faqs = [
   ['Where is The Opportunity Pier?', 'On the Sabarmati Riverfront in central Ahmedabad, Gujarat. The sales team shares the exact site directions when you arrange a visit.'],
   ['Which metro station is nearest?', 'The Old High Court Metro interchange is about 1.1 km away.'],
-  ['Is it close to Ashram Road?', 'Yes. Ashram Road’s offices and hotels are close by, and the Reserve Bank of India is about 800 metres from the building.'],
+  ['Is it close to Ashram Road?', 'Yes. Ashram Road’s offices and hotels are close by, and the Reserve Bank of India is about 800 metres (2,625 ft) from the building.'],
   ['Is there parking for staff and visitors?', 'Yes. There are 410 car parks and 250 two-wheeler spaces across four basements, with visitor parking and a drop-off.'],
   ['How far is Ahmedabad airport?', 'Sardar Vallabhbhai Patel International Airport is about 11 km away.'],
   ['How far is Gandhinagar?', 'About 30 km.'],
@@ -38,17 +39,17 @@ export default function Page() {
       {...meta}
       h1={<>The Opportunity Pier Location:<br />Sabarmati Riverfront, Ahmedabad</>}
       lead="The Opportunity Pier stands on the Sabarmati Riverfront in Ahmedabad’s central business district. The Old High Court Metro interchange is about 1.1 km away, Kalupur railway station 6.4 km and the airport 11 km."
-      ctas={[{ href: '/contact', label: 'Arrange a Site Visit' }, { href: '/offices', label: 'Explore Offices' }]}
+      ctas={[{ href: '/contact', label: 'Schedule a Site Visit' }, { href: '/offices', label: 'Explore Offices' }]}
       faqTitle="Location questions"
       faqs={faqs}
       closing="See the location for yourself."
-      closingLabel="Arrange a Site Visit"
+      closingLabel="Schedule a Site Visit"
     >
       <Section title="Distances from The Opportunity Pier">
         <div className="ip-table-wrap" tabIndex={0} role="group" aria-label="Distances">
           <table className="ip-table">
             <thead><tr><th scope="col">Place</th><th scope="col">Type</th><th scope="col">Distance</th></tr></thead>
-            <tbody>{Object.entries(places).flatMap(([group, rows]) => rows.map(([place, km]) => <tr key={place}><th scope="row">{place}</th><td>{group}</td><td>{km < 1 ? `${km * 1000} m` : `${km} km`}</td></tr>))}</tbody>
+            <tbody>{Object.entries(places).flatMap(([group, rows]) => rows.map(([place, km]) => <tr key={place}><th scope="row">{place}</th><td>{group}</td><td>{distance(km)}</td></tr>))}</tbody>
           </table>
         </div>
         <p className="ip-disclaimer">Distances are approximate, as stated in the project documents. Further out: Gandhinagar 30 km, Nadiad 50 km, Vadodara 100 km.</p>
