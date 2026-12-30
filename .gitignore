@@ -8,6 +8,9 @@ data/
 .env*
 !.env.example
 
+# Hand-off files of the weekly SEO agent
+.seo-run/
+
 # TypeScript and tooling
 *.tsbuildinfo
 coverage/

@@ -49,8 +49,13 @@ npm run typecheck  # Run TypeScript validation
 npm run build      # Create a production build
 npm start          # Serve the production build on port 4318
 npm run seo:audit  # Check every page: titles, canonicals, links, structured data (needs npm start)
+npm run seo:verify # Everything before a change goes live: tests, build, audit, private numbers
 npm run indexnow   # After a deploy: tell Bing and other IndexNow engines about the live pages
 ```
+
+## Weekly SEO agent
+
+Every Saturday `.github/workflows/seo-agent.yml` measures search and enquiries, improves up to five things, has a second Claude check them and publishes what is approved. Rules: `docs/SEO_AGENT.md`. Setup and off switch: `docs/SEO_AGENT_SETUP.md`. `.github/workflows/ci.yml` builds and audits every pull request, and checks the live website after every merge.
 
 ## Production
 

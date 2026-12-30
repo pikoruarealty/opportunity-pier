@@ -1,0 +1,63 @@
+name: Build and check
+
+# On every pull request and on main: the production build, the SEO audit of every page and
+# the tests of the weekly agent, all through `npm run seo:verify`.
+#
+# Vercel puts main live by itself, so a merged pull request is on the website within
+# minutes. Merge only when this check is green. After a merge, `live` waits for the new
+# version, checks every page of the real website and tells Bing (IndexNow) about it.
+#
+# Pull requests opened by the weekly SEO agent do not start this workflow: GitHub does not
+# let one workflow start another. The agent's own run has already done the same checks.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run seo:verify
+
+  live:
+    name: Check the live website
+    needs: build-and-check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      statuses: read # Vercel's answer
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Wait for the new version, then check every page
+        run: bash scripts/seo-live-check.sh "$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tell Bing that the pages changed
+        continue-on-error: true
+        run: npm run indexnow

@@ -3,8 +3,19 @@
 const base = (process.argv[2] ?? 'http://localhost:4318').replace(/\/$/, '')
 const site = 'https://www.oppier.in'
 const problems = []
-const get = (path) => fetch(base + path, { redirect: 'manual' })
+/** Every request has a time limit and two retries, so a hiccup does not count as a broken page. */
+async function get(path) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const res = await fetch(base + path, { redirect: 'manual', signal: AbortSignal.timeout(30_000) })
+      if (res.status < 500 || attempt === 3) return res
+    } catch (e) { if (attempt === 3) throw e }
+    await new Promise((resolve) => setTimeout(resolve, attempt * 1000))
+  }
+}
 const text = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
+
+const visibleText = (html) => text(html.replace(/<script.*?<\/script>/gs, ''))
 
 const urls = [...(await (await get('/sitemap.xml')).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
 if (!urls.length) problems.push('sitemap.xml has no pages')
@@ -31,12 +42,13 @@ await Promise.all(urls.map(async (url) => {
   }
   const h1 = [...html.matchAll(/<h1[^>]*>(.*?)<\/h1>/gs)]
   if (h1.length !== 1) bad(`${h1.length} main headings`)
+  if (visibleText(html).split(' ').length < 150) bad('has almost no text')
   if (/<meta name="robots"[^>]*noindex/.test(html)) bad('is set to noindex')
   if (!/property="og:url"/.test(html)) bad('og:url is missing')
   for (const [img] of html.matchAll(/<img [^>]*>/g)) if (!/\salt=/.test(img)) bad(`image without alt: ${img.slice(0, 80)}`)
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
   if (!schemas.length) bad('no structured data')
-  const visible = text(html.replace(/<script.*?<\/script>/gs, ''))
+  const visible = visibleText(html)
   for (const [, json] of schemas) {
     try {
       for (const node of JSON.parse(json)['@graph'] ?? []) if (node['@type'] === 'FAQPage') {
