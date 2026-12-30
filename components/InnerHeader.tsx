@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useRef } from 'react'
+import MenuIcon from './MenuIcon'
 
 const NAV = [
   { href: '/', label: 'Home' },
@@ -28,13 +29,13 @@ export default function InnerHeader() {
         ))}
       </nav>
       <Link className="header-cta" href="/contact">Enquire Now</Link>
-      <button type="button" className="menu-btn" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>Menu</button>
+      <button type="button" className="menu-btn" aria-label="Menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><MenuIcon /></button>
 
       {/* showModal, not the open attribute: an open dialog without it sits inside the page, scrolls away and covers the form. */}
       <dialog ref={menu} className="menu" aria-label="Menu">
         <div className="menu-top">
           <img src="/brand/logo-horizontal-gold.svg" width={940} height={176} alt="" />
-          <button type="button" onClick={close}>Close</button>
+          <button type="button" aria-label="Close" onClick={close}><MenuIcon close /></button>
         </div>
         <nav aria-label="Mobile">
           {NAV.map(n => <Link key={n.href} href={n.href} onClick={close}>{n.label}</Link>)}

@@ -51,10 +51,10 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .header > nav a, .header-cta { background: linear-gradient(var(--copper), var(--copper)) 0 calc(100% - 9px) / 0 1px no-repeat; transition: background-size .35s var(--ease); }
 .header > nav a:hover, .header-cta { background-size: 100% 1px; }
 .header-cta { color: var(--copper); font-weight: 600; }
-.menu-btn { display: none; min-height: 44px; }
+.menu-btn, .menu-top button { width: 44px; height: 44px; margin-right: -9px; align-items: center; justify-content: center; } .menu-btn { display: none; padding: 0 !important; } .menu-top button { display: flex; }
 .menu { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0 var(--pad) 32px; background: var(--navy); color: var(--ivory); }
 .menu-top { height: var(--head); display: flex; align-items: center; justify-content: space-between; }
-.menu-top img { width: 176px; } .menu-top button { min-height: 44px; font-weight: 600; font-size: 15px; }
+.menu-top img { width: 176px; }
 .menu nav { display: grid; gap: 0; margin-top: 5vh; }
 .menu nav a { font: 500 clamp(2rem, 9.5vw, 3rem)/1.1 var(--serif), serif; padding: .28em 0; }
 .menu nav a:last-child { color: var(--copper); }
@@ -82,6 +82,12 @@ video.hero-film { opacity: 0; } video.hero-film[data-on] { opacity: 1; }
   @keyframes rise { from { opacity: 0; transform: translateY(26px); } } @keyframes fade { from { opacity: 0; } }
 }
 @media (max-width: 899px) { .hero-facts { display: none; } }
+/* Scroll sign, bottom centre, once the film has ended */
+.hero-scroll { position: absolute; z-index: 2; left: 50%; bottom: clamp(10px, 3svh, 28px); translate: -50% 0; display: grid; justify-items: center; gap: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; letter-spacing: .04em; line-height: 1.2; white-space: nowrap; color: var(--ivory); text-decoration: none; text-shadow: 0 1px 10px rgb(6 36 31 / .9); opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s; }
+.hero-scroll::before { content: ''; position: absolute; z-index: -1; inset: -26px -60px -30px; background: radial-gradient(closest-side, rgb(6 36 31 / .78), rgb(6 36 31 / 0)); pointer-events: none; }
+.hero-scroll[data-show] { opacity: 1; visibility: visible; }
+.hero-scroll svg { color: var(--copper); }
+@media (prefers-reduced-motion: no-preference) { .hero-scroll[data-show] svg { animation: scroll-sign 1.8s ease-in-out infinite; } @keyframes scroll-sign { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(6px); } } }
 @media (max-aspect-ratio: 1/1) {
   .hero-film { object-position: 50% 100%; }
   .hero-copy { top: calc(var(--head) + 1.5svh); }
@@ -89,7 +95,7 @@ video.hero-film { opacity: 0; } video.hero-film[data-on] { opacity: 1; }
   .hero-shade { background: linear-gradient(rgb(6 36 31 / .8), rgb(6 36 31 / .6) 40%, rgb(6 36 31 / 0) 62%); }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .hero { min-height: 340px; } .hero-copy { top: 52px; } .hero h1 .hero-line { font-size: 9svh; margin-top: 8px; }
+  .hero { min-height: 340px; } .hero-scroll { bottom: 2px; padding: 4px 12px; grid-auto-flow: column; align-items: center; } .hero-copy { top: 52px; } .hero h1 .hero-line { font-size: 9svh; margin-top: 8px; }
   .hero-follow { margin-top: 10px; } .hero-follow p { font-size: 13px; } .hero-follow .btn { margin-top: 12px; min-height: 42px; }
 }
 
@@ -281,7 +287,7 @@ form { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 24px; } .field:h
 .consent .err { grid-column: 2; }
 .trap { position: absolute; left: -9999px; } .sent h3 { font-size: clamp(2rem, 3vw, 3rem); outline: none; } .sent p { margin-top: 14px; }
 
-@media (max-width: 1099px) { .header > nav, .header-cta { display: none; } .menu-btn { display: block; } .spec { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1099px) { .header > nav, .header-cta { display: none; } .menu-btn { display: flex; } .spec { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 899px) {
   body { font-size: 16px; } :root { --head: 64px; }
   .project-body, .river-copy, .facade-detail, .spaces-grid, .location-head, .dev-pair, .faq-grid { grid-template-columns: minmax(0, 1fr); }
