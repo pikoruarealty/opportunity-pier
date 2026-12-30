@@ -1,0 +1,562 @@
+name: SEO agent (weekly)
+run-name: ${{ inputs.data_only && 'SEO agent (data test only)' || 'SEO agent (weekly)' }}
+
+# Every Saturday: pull Search Console, URL Inspection and GA4 data, compare our
+# pages with rivals, let Claude make up to 5 (exceptionally 6) SEO, AEO, GEO and
+# enquiry improvements following docs/SEO_AGENT.md, let a second Claude check every
+# line (docs/SEO_REVIEW.md), run every check again, and publish.
+#
+# OFF SWITCH. A change goes live by itself only while the repository variable
+# SEO_AUTO_PUBLISH is "on" (Settings > Secrets and variables > Actions > Variables).
+# With any other value, or none, it stays an open pull request for a person. To stop
+# the agent completely: Actions > SEO agent (weekly) > ... > Disable workflow.
+#
+# The traffic data exists only on the first job's runner: it is never committed,
+# uploaded or printed. No job has more than it needs:
+#   agent    holds the Google key and Claude token, each only in the step that uses it.
+#            It cannot push.
+#   review   a fresh Claude with only its token and no traffic data. It can correct or
+#            hold the change. It cannot push.
+#   verify   re-runs every check on a clean checkout, with no secrets at all.
+#   propose  may push a branch and open a pull request.
+#   publish  may merge that exact commit. Vercel then puts it live by itself.
+#   live     waits for Vercel, checks every page of the live website, and tells Bing
+#            (IndexNow) that the pages changed. Read-only.
+#   undo     runs only when `live` finds something broken: takes the change back.
+#   tell     tells the owner how it ended, through a comment or an issue that GitHub emails.
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   CLAUDE_CODE_OAUTH_TOKEN  from `claude setup-token`
+#   GOOGLE_SA_KEY            Google service-account JSON key (read-only access)
+#   GSC_SITE_URL             "https://www.oppier.in/" (keep the slash)
+#   GA4_PROPERTY_ID          numeric GA4 property id
+#   SEO_MERGE_TOKEN          not needed while this repository is public. If it becomes private:
+#                            the owner's token that may merge here, because Vercel then
+#                            refuses merges by anybody else
+# Repository setting (Settings > Actions > General > Workflow permissions):
+#   "Read and write permissions" + "Allow GitHub Actions to create and approve pull requests"
+
+on:
+  schedule:
+    # GitHub can start scheduled runs late or drop them, so there are several starts at
+    # quiet minutes, from just after the week begins (Saturday 00:00 IST), so that even a
+    # start that is seven hours late lands on Saturday. The `due` job lets only the first
+    # one each week do the work. GitHub switches these off after 60 days without any commit.
+    - cron: "23 19 * * 5" # Saturdays 00:53 IST
+    - cron: "49 21 * * 5" # 03:19 IST
+    - cron: "32 0 * * 6" # 06:02 IST
+    - cron: "38 2 * * 6" # 08:08 IST
+    - cron: "27 4 * * 6" # 09:57 IST
+    - cron: "13 6 * * 6" # 11:43 IST
+    - cron: "44 7 * * 6" # 13:14 IST
+    - cron: "36 9 * * 6" # 15:06 IST
+    - cron: "47 5 * * 0-3" # Sunday to Wednesday 11:17 IST, only if Saturday was missed
+  workflow_dispatch:
+    inputs:
+      data_only:
+        description: "Only test the data collection; do not run Claude or open a PR"
+        type: boolean
+        default: false
+      only_if_due:
+        description: "For automatic starts: stop if the agent already ran this week"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-agent
+  cancel-in-progress: false
+
+# "bash" also stops on a failure hidden inside a pipe; GitHub's default does not.
+defaults:
+  run:
+    shell: bash
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  NOTIFY: omwasneverhere-coder # GitHub emails this person how each run ended
+
+jobs:
+  # A run started by hand always goes ahead. Tests: node scripts/test-seo-due.mjs
+  due:
+    name: Is a run still due?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Look for an earlier run
+        id: check
+        run: bash scripts/seo-due.sh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ONLY_IF_DUE: ${{ inputs.only_if_due }}
+
+  # scripts/seo-due.sh finds this job by its name.
+  agent:
+    name: Measure and improve
+    needs: due
+    if: needs.due.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    outputs:
+      propose: ${{ steps.handoff.outputs.propose }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          git checkout -- package-lock.json
+
+      - name: Pull Search Console, URL Inspection and GA4 data
+        timeout-minutes: 20
+        run: node scripts/seo-data-pull.mjs
+        env:
+          GOOGLE_SA_KEY: ${{ secrets.GOOGLE_SA_KEY }}
+          GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+
+      - name: Compare with competitors and measure speed
+        timeout-minutes: 15
+        run: node scripts/seo-page-checks.mjs
+
+      - name: Run Claude
+        if: ${{ !inputs.data_only }}
+        timeout-minutes: 110
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Built-in token (read-only in this job), so the Claude GitHub App is not needed.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # After an automatic publish the next scheduled run can belong to GitHub's own robot,
+          # which the action refuses unless it is named here.
+          allowed_bots: ${{ github.actor == 'github-actions[bot]' && 'github-actions' || '' }}
+          # The full check can take longer than the usual 2-minute command limit.
+          settings: '{"permissions": {"deny": ["Edit(scripts/**)", "Edit(.github/**)", "Edit(app/api/**)", "Edit(app/layout.tsx)", "Edit(app/globals.css)", "Edit(app/privacy/**)", "Edit(lib/server/**)", "Edit(docs/SEO_*.md)", "Edit(README.md)", "Edit(package.json)", "Edit(next.config.ts)"]}, "env": {"BASH_DEFAULT_TIMEOUT_MS": "600000", "BASH_MAX_TIMEOUT_MS": "900000"}}'
+          prompt: |
+            You are the weekly SEO, AEO, GEO and enquiry agent for www.oppier.in.
+            Read docs/SEO_AGENT.md and follow it exactly, step by step.
+            This week's data is in data/seo/: latest.json (Search Console, GA4,
+            index status, key-event setup), competitors.json and speed.json.
+            Make at most 5 changes (a 6th only for something broken), and at
+            least one aimed directly at enquiries.
+            Verify with `npm run seo:verify`, `node scripts/seo-guard.mjs` and
+            `node scripts/check-private-numbers.mjs`; all must pass.
+            Do not commit, push or open a pull request: write the hand-off
+            files in .seo-run/ as the rulebook describes.
+          claude_args: >-
+            --model claude-opus-5-6
+            --effort high
+            --max-turns 200
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,TodoWrite,Bash(mkdir -p .seo-run),Bash(npm run seo:verify),Bash(npm run typecheck),Bash(node scripts/seo-guard.mjs),Bash(node scripts/check-private-numbers.mjs),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(ls:*)"
+
+      # The action hides Claude's output. Show the reason only when the request was
+      # rejected before any work was done (bad token, plan limit), so the message
+      # cannot contain traffic data.
+      - name: Explain a rejected Claude request
+        if: failure()
+        run: |
+          file="$RUNNER_TEMP/claude-execution-output.json"
+          [ -f "$file" ] || exit 0
+          jq -r '[.. | objects | select(.type? == "result")] | last
+            | if . and .is_error and (.total_cost_usd == 0) and (.num_turns <= 1)
+              then "::error::Claude rejected the request: \(.result // .subtype)"
+              else "Claude had started work; details stay hidden." end' "$file"
+
+      # Runs before anything the agent wrote is printed or uploaded.
+      - name: Block private numbers and forbidden changes
+        if: ${{ !inputs.data_only }}
+        run: |
+          git diff --quiet HEAD -- scripts/ || { echo "::error::The agent changed scripts/"; exit 1; }
+          # The build can rewrite these; never ship that.
+          git checkout -- package-lock.json tsconfig.json
+          node scripts/check-private-numbers.mjs
+          node scripts/seo-guard.mjs
+
+      - name: Prepare the hand-off
+        id: handoff
+        if: ${{ !inputs.data_only }}
+        run: |
+          if [ -f .seo-run/no-changes.md ] || [ -z "$(git status --porcelain)" ]; then
+            if [ -n "$(git status --porcelain)" ]; then
+              echo "::error::The agent said 'no changes' but edited files."; exit 1
+            fi
+            echo "No changes proposed this week." | tee -a "$GITHUB_STEP_SUMMARY"
+            [ ! -f .seo-run/no-changes.md ] || cat .seo-run/no-changes.md | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "propose=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          for file in pr-title.txt pr-body.md; do
+            [ -s ".seo-run/$file" ] || { echo "::error::The agent changed files but did not write $file."; exit 1; }
+          done
+          mkdir -p "$RUNNER_TEMP/handoff"
+          git add -A -- .
+          if git diff --cached --name-only | grep -E '^(data/|\.seo-run/|\.env)'; then
+            echo "::error::Private or hand-off files were staged."; exit 1
+          fi
+          git diff --cached --binary HEAD > "$RUNNER_TEMP/handoff/changes.patch"
+          cp .seo-run/pr-title.txt .seo-run/pr-body.md "$RUNNER_TEMP/handoff/"
+          echo "propose=true" >> "$GITHUB_OUTPUT"
+
+      # Contains only what the public pull request will contain.
+      - name: Pass the proposal on
+        if: steps.handoff.outputs.propose == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: proposal
+          path: ${{ runner.temp }}/handoff
+          retention-days: 7
+
+  review:
+    name: Double-check with a second Claude
+    needs: agent
+    if: needs.agent.outputs.propose == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    outputs:
+      propose: ${{ steps.result.outputs.propose }}
+      verdict: ${{ steps.result.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          git checkout -- package-lock.json
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: proposal
+          path: ${{ runner.temp }}/handoff
+
+      - name: Apply the change
+        run: |
+          git apply --index "$RUNNER_TEMP/handoff/changes.patch"
+          mkdir -p .seo-run
+          cp "$RUNNER_TEMP"/handoff/pr-* .seo-run/
+          node scripts/seo-guard.mjs
+
+      - name: Run the reviewer
+        timeout-minutes: 60
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_bots: ${{ github.actor == 'github-actions[bot]' && 'github-actions' || '' }}
+          settings: '{"permissions": {"deny": ["Edit(scripts/**)", "Edit(.github/**)", "Edit(app/api/**)", "Edit(app/layout.tsx)", "Edit(app/globals.css)", "Edit(app/privacy/**)", "Edit(lib/server/**)", "Edit(docs/SEO_*.md)", "Edit(README.md)", "Edit(package.json)", "Edit(next.config.ts)"]}, "env": {"BASH_DEFAULT_TIMEOUT_MS": "600000", "BASH_MAX_TIMEOUT_MS": "900000"}}'
+          prompt: |
+            You are the independent reviewer of this week's SEO change for www.oppier.in.
+            Read docs/SEO_REVIEW.md and follow it exactly. If you approve, the change goes
+            live and nobody looks at it first.
+            Start with `git diff HEAD`, then .seo-run/review-notes.md.
+            Finish by writing .seo-run/review.json and .seo-run/review.md.
+          claude_args: >-
+            --model claude-opus-5-6
+            --effort high
+            --max-turns 120
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,TodoWrite,Bash(npm run seo:verify),Bash(npm run typecheck),Bash(node scripts/seo-guard.mjs),Bash(node scripts/check-private-numbers.mjs),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(ls:*)"
+
+      - name: Block forbidden changes again and read the verdict
+        id: result
+        run: |
+          git diff --quiet HEAD -- scripts/ || { echo "::error::The reviewer changed scripts/"; exit 1; }
+          git checkout -- package-lock.json tsconfig.json
+          git add -A -- .
+          if git diff --cached --quiet HEAD; then
+            echo "The reviewer took every change out." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "propose=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          node scripts/check-private-numbers.mjs
+          node scripts/seo-guard.mjs
+          for file in pr-title.txt pr-body.md review.md; do
+            [ -s ".seo-run/$file" ] || { echo "::error::$file is missing or empty."; exit 1; }
+          done
+          # Anything but a clear approval holds the change for a person.
+          verdict=hold
+          if jq -e '.verdict == "approve"' .seo-run/review.json >/dev/null 2>&1; then verdict=approve; fi
+          if git diff --cached --name-only | grep -E '^(data/|\.seo-run/|\.env)'; then
+            echo "::error::Private or hand-off files were staged."; exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/reviewed"
+          git diff --cached --binary HEAD > "$RUNNER_TEMP/reviewed/changes.patch"
+          cp .seo-run/pr-title.txt .seo-run/pr-body.md .seo-run/review.md "$RUNNER_TEMP/reviewed/"
+          { echo "Verdict: $verdict"; echo; cat .seo-run/review.md; } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+          echo "propose=true" >> "$GITHUB_OUTPUT"
+
+      - name: Pass the reviewed change on
+        if: steps.result.outputs.propose == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: reviewed
+          path: ${{ runner.temp }}/reviewed
+          retention-days: 7
+
+  verify:
+    name: Check again independently
+    needs: review
+    if: needs.review.outputs.propose == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          git checkout -- package-lock.json
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: reviewed
+          path: ${{ runner.temp }}/handoff
+
+      # The guard runs first: it stops a change to package.json or to the checks.
+      - name: Apply the change and check its limits
+        run: |
+          node --check scripts/seo-guard.mjs
+          git apply --index "$RUNNER_TEMP/handoff/changes.patch"
+          git diff --quiet HEAD -- scripts/ || { echo "::error::The change touches scripts/"; exit 1; }
+          mkdir -p .seo-run && cp "$RUNNER_TEMP"/handoff/pr-* .seo-run/
+          node scripts/seo-guard.mjs
+          node scripts/check-private-numbers.mjs
+
+      - name: Full build and SEO audit
+        run: npm run seo:verify
+
+  propose:
+    name: Open the pull request
+    needs: [review, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      number: ${{ steps.open.outputs.number }}
+      sha: ${{ steps.open.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: reviewed
+          path: ${{ runner.temp }}/handoff
+
+      - name: Open pull request
+        id: open
+        env:
+          VERDICT: ${{ needs.review.outputs.verdict }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE: ${{ github.event.repository.default_branch || 'main' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git apply --index "$RUNNER_TEMP/handoff/changes.patch"
+          branch="seo/weekly-$(date -u +%Y-%m-%d)-$GITHUB_RUN_NUMBER"
+          title="$(head -n 1 "$RUNNER_TEMP/handoff/pr-title.txt" | cut -c1-120)"
+          git config user.name "seo-agent[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -m "$title" -m "Automated weekly SEO run. See docs/seo-log.md." -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+          git push -u origin "$branch"
+          {
+            cat "$RUNNER_TEMP/handoff/pr-body.md"
+            printf '\n## Independent review: %s\n\n' "$([ "$VERDICT" = approve ] && echo approved || echo 'held for a person')"
+            cat "$RUNNER_TEMP/handoff/review.md"
+            printf '\n---\nTypecheck, build, SEO audit, safety guard and private-numbers check passed in [the agent run](%s).\n\n' "$RUN_URL"
+            printf 'An approved change is published by the same run while automatic publishing is on. A held one goes live, within minutes, only when a person merges it.\n\n'
+            printf '🤖 Generated with [Claude Code](https://claude.com/claude-code)\n'
+          } > "$RUNNER_TEMP/pr-body.md"
+          gh pr create --base "$BASE" --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr-body.md" || {
+            echo "::error::The branch $branch was pushed, but GitHub refused to open the pull request. Turn on Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests'. Until then, open it by hand: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE...$branch"
+            exit 1
+          }
+          echo "number=$(gh pr view "$branch" --json number --jq .number)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish
+    needs: [review, propose]
+    # Only from main, only after a clear approval, and only while the owner wants it.
+    if: github.ref == 'refs/heads/main' && needs.review.outputs.verdict == 'approve' && vars.SEO_AUTO_PUBLISH == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      commit: ${{ steps.merge.outputs.commit }}
+    steps:
+      - name: Merge exactly the commit that was checked
+        id: merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MERGE_TOKEN: ${{ secrets.SEO_MERGE_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ needs.propose.outputs.number }}
+          SHA: ${{ needs.propose.outputs.sha }}
+        run: |
+          if [ -z "$MERGE_TOKEN" ] && [ "$(gh api "repos/$GH_REPO" --jq .private)" = true ]; then
+            echo "::error::This repository is private and the secret SEO_MERGE_TOKEN is missing, so Vercel would refuse this merge. Pull request #$PR stays open for a person. See docs/SEO_AGENT_SETUP.md, part 2."; exit 1
+          fi
+          # If somebody changed the website during the run, the checks no longer
+          # cover the result.
+          if [ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" != "$GITHUB_SHA" ]; then
+            gh pr comment "$PR" --body "Approved, but the website was changed by someone else during this run, so this was not published. A person can merge it, or the agent will look again next week."
+            echo "::error::main moved during the run. Pull request #$PR stays open for a person."; exit 1
+          fi
+          state=UNKNOWN
+          for _ in 1 2 3 4 5 6; do
+            state="$(gh pr view "$PR" --json mergeable --jq .mergeable)"
+            [ "$state" = UNKNOWN ] || break
+            sleep 5
+          done
+          [ "$state" = MERGEABLE ] || { echo "::error::Pull request #$PR cannot be merged ($state). It stays open for a person."; exit 1; }
+          GH_TOKEN="${MERGE_TOKEN:-$GH_TOKEN}" gh pr merge "$PR" --merge --match-head-commit "$SHA"
+          # GitHub can need a moment before it names the merge commit.
+          commit=
+          for _ in 1 2 3 4 5 6; do
+            commit="$(gh pr view "$PR" --json mergeCommit --jq '.mergeCommit.oid // empty')"
+            [ -z "$commit" ] || break
+            sleep 5
+          done
+          [ -n "$commit" ] || { echo "::error::The merge commit was not found."; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  # Vercel builds and publishes every merge into main by itself. If its build fails,
+  # the old version stays live, this check fails, and `undo` runs. If Vercel refuses the
+  # merge, nothing is broken: the change stays merged and `tell` says how to publish it.
+  live:
+    name: Check the live website
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      statuses: read
+    outputs:
+      refused: ${{ steps.check.outputs.refused }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.publish.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Wait for the new version, then check every page
+        id: check
+        run: bash scripts/seo-live-check.sh "$(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # A refusal by IndexNow is no reason to take a good change back.
+      - name: Tell Bing that the pages changed
+        continue-on-error: true
+        run: npm run indexnow
+
+  undo:
+    name: Take the change back
+    needs: [propose, publish, live]
+    if: always() && needs.publish.outputs.commit != '' && needs.live.result != 'success' && needs.live.outputs.refused != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      # Merged the same way as the change itself, so that Vercel accepts it too.
+      - name: Undo the merge
+        id: undo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MERGE_TOKEN: ${{ secrets.SEO_MERGE_TOKEN }}
+          PR: ${{ needs.propose.outputs.number }}
+          COMMIT: ${{ needs.publish.outputs.commit }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          git config user.name "seo-agent[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="seo/undo-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          undone=
+          if git revert -m 1 --no-edit "$COMMIT" && git push origin "HEAD:refs/heads/$branch"; then
+            undone="$(GH_TOKEN="${MERGE_TOKEN:-$GH_TOKEN}" gh api -X POST "repos/$GITHUB_REPOSITORY/merges" \
+              -f base=main -f head="$branch" -f commit_message="Take back pull request #$PR" --jq .sha)" || undone=
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$branch" || true
+          fi
+          if [ -z "$undone" ]; then
+            gh pr comment "$PR" --body "**Needs a person now.** A check of the live website failed after this was published, and it could not be undone automatically. Press Revert on this pull request, or roll back in Vercel. Details: $RUN_URL"
+            echo "::error::Could not undo the change automatically."; exit 1
+          fi
+          echo "commit=$undone" >> "$GITHUB_OUTPUT"
+          gh pr comment "$PR" --body "A check of the live website failed after this was published, so the change was undone automatically and the website goes back to the version before it. Details: $RUN_URL"
+      - name: Check that the website is fine again
+        run: bash scripts/seo-live-check.sh "$COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          COMMIT: ${{ steps.undo.outputs.commit }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Runs after every real run, whatever happened. Tests: node scripts/test-seo-tell.mjs
+  tell:
+    name: Tell the owner
+    needs: [due, agent, review, verify, propose, publish, live, undo]
+    if: always() && !inputs.data_only && (needs.due.outputs.run == 'true' || needs.due.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Comment on the pull request or open an issue
+        run: bash scripts/seo-tell.sh | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DUE: ${{ needs.due.result }}
+          AGENT: ${{ needs.agent.result }}
+          REVIEW: ${{ needs.review.result }}
+          VERDICT: ${{ needs.review.outputs.verdict }}
+          VERIFY: ${{ needs.verify.result }}
+          PROPOSE: ${{ needs.propose.result }}
+          PR: ${{ needs.propose.outputs.number }}
+          PUBLISH: ${{ needs.publish.result }}
+          LIVE: ${{ needs.live.result }}
+          REFUSED: ${{ needs.live.outputs.refused }}
+          UNDO: ${{ needs.undo.result }}
