@@ -7,6 +7,7 @@ import { domainTakesMail, NO_MAIL } from '@/lib/server/email'
 import { emailError, otpSubject, parsePhone, phoneError } from '@/lib/enquiry'
 
 export const runtime = 'nodejs'
+export const maxDuration = 30
 
 const MAX_SENDS = 3          // per phone, per window
 const MAX_ATTEMPTS = 5       // wrong codes per session
@@ -14,6 +15,22 @@ const MAX_IP_SENDS = 10      // per IP, per window: offices and mobile networks 
 const MAX_IP_CHECKS = 40
 const WINDOW_MS = 10 * 60_000
 const tf = (path: string) => `https://2factor.in/API/V1/${otpKey()}/${path}`
+/** Asks 2Factor, once more if it does not answer or answers with its own fault. `twice` tells that a second try was needed. */
+async function ask(path: string): Promise<{ r: Response; twice: boolean }> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const r = await fetch(tf(path), { signal: AbortSignal.timeout(9000), cache: 'no-store' })
+      if (r.status < 500 || attempt === 2) return { r, twice: attempt > 1 }
+      console.error('[otp] 2factor answered', r.status, 'on attempt', attempt)
+    } catch (e) {
+      const cause = e instanceof Error ? (e.cause as { code?: string } | undefined)?.code ?? e.name : ''
+      console.error('[otp] 2factor unreachable on attempt', attempt, cause)
+      if (attempt === 2) throw e
+    }
+    await new Promise((resolve) => setTimeout(resolve, 400))
+  }
+}
+const UNAVAILABLE = 'The SMS service is not answering right now. Please try again in a minute.'
 const fail = (error: string, status = 400, code?: string) => NextResponse.json({ error, code }, { status })
 const EXPIRED = 'This OTP has expired. Request a new one.'
 const TOO_MANY = 'Too many wrong attempts. Request a new OTP.'
@@ -104,10 +121,10 @@ export async function POST(req: NextRequest) {
       }
       let r: Response
       try {
-        r = await fetch(tf(`SMS/VERIFY/${twoFactorSession}/${code}`), { signal: AbortSignal.timeout(8000) })
+        r = (await ask(`SMS/VERIFY/${twoFactorSession}/${code}`)).r
       } catch (e) {
         console.error('[otp] verify provider unreachable', e instanceof Error ? e.message : e)
-        return fail('The OTP provider is temporarily unavailable. Please try again shortly.', 502)
+        return fail(UNAVAILABLE, 502)
       }
       const d = await r.json().catch(() => ({}))
       const detail = String(d.Details ?? '')
@@ -115,7 +132,7 @@ export async function POST(req: NextRequest) {
       if (/expired/i.test(detail)) return fail(EXPIRED, 400, 'expired')
       if (!r.ok && r.status >= 500 || /api key|balance|suspend|blocked/i.test(detail)) {
         console.error('[otp] 2factor verify', r.status, detail.slice(0, 200))
-        return fail('The OTP provider is temporarily unavailable. Please try again shortly.', 502)
+        return fail(UNAVAILABLE, 502)
       }
       if (d.Status !== 'Success' || /mismatch|invalid/i.test(detail)) { await onWrong(); return fail('Incorrect OTP. Check the code and try again.', 400, 'wrong') }
       await onRight()
@@ -148,24 +165,25 @@ export async function POST(req: NextRequest) {
       }
     }
     const tpl = process.env.TWOFACTOR_TEMPLATE
-    let r: Response
+    let r: Response, twice: boolean
     try {
-      r = await fetch(tf(`SMS/${p}/AUTOGEN${tpl ? `/${encodeURIComponent(tpl)}` : ''}`), { signal: AbortSignal.timeout(10_000) })
+      ({ r, twice } = await ask(`SMS/${p}/AUTOGEN${tpl ? `/${encodeURIComponent(tpl)}` : ''}`))
     } catch (e) {
       console.error('[otp] send provider unreachable', e instanceof Error ? e.message : e)
-      return fail('The OTP provider is temporarily unavailable. Please try again shortly.', 502)
+      return fail(UNAVAILABLE, 502)
     }
     const d = await r.json().catch(() => ({}))
+    if (r.status >= 500) { console.error('[otp] 2factor send', r.status); return fail(UNAVAILABLE, 502) }
     if (d.Status !== 'Success' || !d.Details) { console.error('[otp] 2factor', JSON.stringify(d).slice(0, 200)); return fail('We could not send the OTP. Check the number and try again.', 502) }
     if (useDb) {
       try {
         const row = await sb<Session[]>('otp_sessions', { method: 'POST', body: { phone: p, session_id: d.Details }, prefer: 'return=representation' })
-        return NextResponse.json({ sent: true, sid: row[0].id })
+        return NextResponse.json({ sent: true, twice, sid: row[0].id })
       } catch (e) {
         dbDown(e)
       }
     }
-    return NextResponse.json({ sent: true, sid: sealSession({ id: randomUUID(), phone: p, session: String(d.Details), at: Date.now() }) })
+    return NextResponse.json({ sent: true, twice, sid: sealSession({ id: randomUUID(), phone: p, session: String(d.Details), at: Date.now() }) })
   } catch (e) {
     console.error('[otp]', e instanceof Error ? e.message : e)
     return fail('Something went wrong. Please try again.', 500)

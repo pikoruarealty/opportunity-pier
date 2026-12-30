@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import OtpStep from '@/components/OtpStep'
+import PhoneField from '@/components/PhoneField'
 import type { EnquiryErrors } from '@/lib/enquiry'
 import { useEnquiry } from '@/lib/useEnquiry'
 
@@ -13,7 +14,7 @@ type F = { name: string; company: string; email: string; phone: string; space: s
 
 export default function ContactForm() {
   const [form, setForm] = useState<F>({ name: '', company: '', email: '', phone: '', space: '', size: '', message: '', consent: false })
-  const flow = useEnquiry()
+  const flow = useEnquiry(() => dispatchEvent(new Event('enquiry-sent')))
   const { errors } = flow
 
   const set = (k: keyof F) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -44,7 +45,7 @@ export default function ContactForm() {
   )
 
   return (
-    <form onSubmit={submit} className="contact-form" noValidate>
+    <form onSubmit={submit} className="contact-form" noValidate onInput={() => dispatchEvent(new Event('enquiry-started'))}>
       <div className="cf-row">
         <div className="cf-f">
           <label htmlFor="cf-name">Your name *</label>
@@ -64,8 +65,8 @@ export default function ContactForm() {
         </div>
         <div className="cf-f">
           <label htmlFor="cf-phone">Mobile number *</label>
-          <input id="cf-phone" type="tel" required placeholder="Your mobile number" value={form.phone} onChange={set('phone')} autoComplete="tel" maxLength={24} {...a('phone')} />
-          {err('phone') || <p className="phone-hint">Outside India? Start with your country code, such as +1 or +971.</p>}
+          <PhoneField id="cf-phone" placeholder="Your mobile number" onChange={(phone) => setForm((f) => ({ ...f, phone }))} invalid={!!errors.phone} describedBy={errors.phone ? 'cf-phone-e' : undefined} />
+          {err('phone')}
         </div>
       </div>
       <div className="cf-row">

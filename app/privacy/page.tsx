@@ -4,7 +4,6 @@ import InnerHeader from '@/components/InnerHeader'
 import JsonLd from '@/components/JsonLd'
 import { Footer } from '@/components/sections/Static'
 import { pageMeta, pageSchema } from '@/lib/metadata'
-import { site } from '@/lib/site'
 
 const meta = { name: 'Privacy Notice', slug: 'privacy', description: 'What The Opportunity Pier website collects when you enquire or visit, what it is used for, who handles it for us, and how to see, correct or delete your details.' }
 export const metadata = pageMeta({ ...meta, title: 'Privacy Notice' })
@@ -46,12 +45,12 @@ export default function PrivacyPage() {
           <h2 className="ip-h2">Visitor statistics</h2>
           <p>We use Google Analytics to count visits, and to see which pages and websites bring people here. It sets cookies, and Google may handle this data outside India. We do not send it your name, number, email or message. You can block or clear cookies in your browser settings.</p>
           <h2 className="ip-h2">What your browser remembers</h2>
-          <p>After you send an enquiry, your browser remembers the date, so that the form on the home page does not open again for 30 days. You can clear this in your browser settings.</p>
+          <p>Your browser remembers whether you have closed the enquiry form that opens by itself. After you send an enquiry it remembers the date, so that this form does not open again for 30 days. You can clear this in your browser settings.</p>
         </div></section>
 
         <section className="ip-section"><div className="wrap ip-prose">
           <h2 className="ip-h2">Your choices</h2>
-          <p>You can ask us to show, correct or delete the details we hold about you, or to stop contacting you. Write “My data” in the message box of the <Link href="/contact">contact form</Link>, or message us on <a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>. We may first check that the details are yours.</p>
+          <p>You can ask us to show, correct or delete the details we hold about you, or to stop contacting you. Write “My data” in the message box of the <Link href="/contact">contact form</Link>. We may first check that the details are yours.</p>
           <p>If you are not satisfied with our answer, you can complain to the Data Protection Board of India.</p>
           <p>The enquiry form is for adults. If you are under 18, please ask a parent or guardian to contact us.</p>
         </div></section>

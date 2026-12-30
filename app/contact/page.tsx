@@ -34,7 +34,7 @@ export default function ContactPage() {
 
         <section className="ip-section wrap">
           <div className="contact-grid">
-            <div className="contact-left">
+            <div className="contact-left" id="enquiry-form">
               <h2 className="ip-h2">Send an enquiry</h2>
               <ContactForm />
             </div>

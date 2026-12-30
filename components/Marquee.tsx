@@ -2,7 +2,7 @@ const FACTS = [
   'Grade A Commercial',
   'Sabarmati Riverfront',
   '11.75 Lakh sq ft',
-  '130 m Façade',
+  '130 m (427 ft) Façade',
   '17 Floors',
   '4 Basements',
   'Offices',

@@ -4,6 +4,7 @@ import { interests } from '@/lib/content'
 import type { EnquiryErrors } from '@/lib/enquiry'
 import { useEnquiry } from '@/lib/useEnquiry'
 import OtpStep from '@/components/OtpStep'
+import PhoneField from '@/components/PhoneField'
 
 function Field({ id, label, error, optional, children }: { id: string; label: string; error?: string; optional?: boolean; children: ReactNode }) {
   return (
@@ -31,7 +32,7 @@ export default function Enquire() {
   // Errors the server found while the form was hidden or already checked.
   useEffect(() => { if (flow.step === 'form') focusFirst(errors) }, [errors, flow.step])
 
-  const focusFirst = (errs: EnquiryErrors) => (form.current?.elements.namedItem(Object.keys(errs)[0]) as HTMLElement | null)?.focus()
+  const focusFirst = (errs: EnquiryErrors) => { const first = Object.keys(errs)[0]; if (first) document.getElementById(first)?.focus() }
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -63,7 +64,7 @@ export default function Enquire() {
 
       {/* Right: form panel */}
       <div className="enquire-panel">
-        <p className="enquire-tag">Arrange a visit</p>
+        <p className="enquire-tag">Schedule a visit</p>
 
         {flow.step === 'otp' && <OtpStep flow={flow} />}
         {flow.step === 'sent' ? (
@@ -78,8 +79,7 @@ export default function Enquire() {
               <input id="name" name="name" autoComplete="name" maxLength={100} required {...a('name')} />
             </Field>
             <Field id="phone" label="Mobile number" error={errors.phone}>
-              <input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={24} required {...a('phone')} />
-              {!errors.phone && <p className="phone-hint">Outside India? Start with your country code, such as +1 or +971.</p>}
+              <PhoneField id="phone" name="phone" invalid={!!errors.phone} describedBy={errors.phone ? 'phone-e' : undefined} />
             </Field>
             <Field id="email" label="Email" error={errors.email}>
               <input id="email" name="email" type="email" autoComplete="email" maxLength={160} required {...a('email')} />

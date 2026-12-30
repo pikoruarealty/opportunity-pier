@@ -64,7 +64,7 @@ export async function thankLead(lead: Enquiry) {
 <p style="margin:0 0 16px">Our team will call you shortly with availability, floor plans and a convenient time to visit the site.</p>
 </td></tr>
 <tr><td style="padding:8px 36px 36px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #d9b45f"><tr><td style="padding-top:20px;font:15px/1.6 Georgia,serif;color:#26403a">Warm regards,<br/><b style="color:#06241f">The Opportunity Pier team</b></td></tr></table></td></tr>
-<tr><td style="background:#06241f;padding:20px 36px;text-align:center;font:12px/1.6 Arial,sans-serif;color:#c6d3cd">Grade A offices, high-street retail and terrace dining in a 130-metre riverfront tower.<br/>Images are architectural representations. Details are indicative.</td></tr>
+<tr><td style="background:#06241f;padding:20px 36px;text-align:center;font:12px/1.6 Arial,sans-serif;color:#c6d3cd">Grade A offices, high-street retail and terrace dining in a 130-metre (427 ft) riverfront tower.<br/>Images are architectural representations. Details are indicative.</td></tr>
 </table></td></tr></table></body></html>`
   const text = `Dear ${lead.name.split(' ')[0]},\n\nThank you for your interest in The Opportunity Pier. We have received your enquiry about ${lead.interest.toLowerCase()}.\n\nOur team will call you shortly with availability, floor plans and a time to visit the site.\n\nWarm regards,\nThe Opportunity Pier team`
   await send({ to: [{ email: lead.email, name: lead.name }], subject: 'Thank you for your enquiry, The Opportunity Pier', htmlContent: html, textContent: text })

@@ -1,7 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useRef } from 'react'
+import MenuIcon from './MenuIcon'
 
 const NAV = [
   { href: '/', label: 'Home' },
@@ -14,7 +15,8 @@ const NAV = [
 
 export default function InnerHeader() {
   const path = usePathname()
-  const [open, setOpen] = useState(false)
+  const menu = useRef<HTMLDialogElement>(null)
+  const close = () => menu.current?.close()
 
   return (
     <header className="header" style={{ position: 'sticky', background: 'var(--navy)', borderBottom: '1px solid rgb(217 180 95 / .15)' }}>
@@ -27,20 +29,19 @@ export default function InnerHeader() {
         ))}
       </nav>
       <Link className="header-cta" href="/contact">Enquire Now</Link>
-      <button type="button" className="menu-btn" onClick={() => setOpen(true)} aria-expanded={open}>Menu</button>
+      <button type="button" className="menu-btn" aria-label="Menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><MenuIcon /></button>
 
-      {open && (
-        <dialog open className="menu" aria-label="Menu">
-          <div className="menu-top">
-            <img src="/brand/logo-horizontal-gold.svg" width={940} height={176} alt="" />
-            <button type="button" onClick={() => setOpen(false)}>Close</button>
-          </div>
-          <nav aria-label="Mobile">
-            {NAV.map(n => <Link key={n.href} href={n.href} onClick={() => setOpen(false)}>{n.label}</Link>)}
-            <Link href="/contact" onClick={() => setOpen(false)}>Enquire Now</Link>
-          </nav>
-        </dialog>
-      )}
+      {/* showModal, not the open attribute: an open dialog without it sits inside the page, scrolls away and covers the form. */}
+      <dialog ref={menu} className="menu" aria-label="Menu">
+        <div className="menu-top">
+          <img src="/brand/logo-horizontal-gold.svg" width={940} height={176} alt="" />
+          <button type="button" aria-label="Close" onClick={close}><MenuIcon close /></button>
+        </div>
+        <nav aria-label="Mobile">
+          {NAV.map(n => <Link key={n.href} href={n.href} onClick={close}>{n.label}</Link>)}
+          <Link href="/contact" onClick={close}>Enquire Now</Link>
+        </nav>
+      </dialog>
     </header>
   )
 }

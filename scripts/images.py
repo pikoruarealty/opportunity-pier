@@ -1,9 +1,10 @@
-"""usage: python images.py <supplied renders dir> <deck media dir> <hero dir> <public/img>"""
+"""usage: python images.py <supplied renders dir> <deck media dir> <hero dir> <public/img>
+cabin and cafe are AI concept images, saved by hand (1672x941 and 800x450)."""
 import sys
 from PIL import Image
 sup, deck, hero, out = sys.argv[1:]
-jobs = {'office': f'{sup}/1.webp', 'corporate': f'{sup}/2.webp', 'boardroom': f'{sup}/3.webp', 'retail': f'{sup}/4.webp',
-        'cafeteria': f'{sup}/5.webp', 'perspective': f'{sup}/6.webp', 'elevation': f'{sup}/7.webp',
+jobs = {'office': f'{sup}/1.webp', 'corporate': f'{sup}/2.webp', 'retail': f'{sup}/4.webp',
+        'perspective': f'{sup}/6.webp', 'elevation': f'{sup}/7.webp',
         'sunset': f'{hero}/embed5.webp', 'night': f'{hero}/embed7.webp', 'side': f'{deck}/image9.jpg', 'facade': f'{deck}/image4.jpg'}
 for n, p in jobs.items():
     im = Image.open(p).convert('RGB')

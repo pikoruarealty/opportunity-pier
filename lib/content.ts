@@ -17,7 +17,7 @@ export const spaces = [
   },
   {
     id: 'retail', name: 'High-street retail', floors: 'Ground to 2nd floor', band: [73, 90],
-    text: 'Shopfronts along the full building frontage, 1.5 metres from the road, with four escalators serving the retail floors.',
+    text: 'Shopfronts along the full building frontage, 1.5 metres (5 ft) from the road, with four escalators serving the retail floors.',
     facts: [['Ground floor', '1,500–2,500 sq ft'], ['1st and 2nd floors', '1,500–3,500 sq ft'], ['Basis', 'Saleable area (SBU)']],
   },
 ] as const
@@ -37,12 +37,12 @@ export const places = {
 
 export const gallery = [
   { src: 'perspective', w: 1672, h: 941, alt: 'The full tower seen from the road corner by day', cap: 'The tower by day' },
-  { src: 'side', w: 1100, h: 2017, alt: 'Narrow end elevation with a slatted central spine and recessed copper terraces', cap: 'End elevation, 34 metres wide' },
+  { src: 'side', w: 1100, h: 2017, alt: 'Narrow end elevation with a slatted central spine and recessed copper terraces', cap: 'End elevation, 34 metres (112 ft) wide' },
   { src: 'retail', w: 1672, h: 941, alt: 'Glazed shopfronts beneath a slatted screen and planting', cap: 'Retail frontage' },
-  { src: 'boardroom', w: 1672, h: 941, alt: 'Boardroom with a long timber table facing a wide river view', cap: 'Boardroom concept' },
+  { src: 'cabin', w: 1672, h: 941, alt: 'Private cabin with a walnut desk, a lounge corner and a wide river view at sunset', cap: 'Owner’s cabin concept' },
   { src: 'sunset', w: 1672, h: 941, alt: 'The tower at sunset under a pink sky', cap: 'The tower at sunset' },
   { src: 'corporate', w: 1672, h: 941, alt: 'Open corporate office floor with glass meeting rooms', cap: 'Corporate floor concept' },
-  { src: 'cafeteria', w: 1672, h: 941, alt: 'Light-filled cafeteria with banquette seating beside the river', cap: 'Cafeteria concept' },
+  { src: 'cafe', w: 1672, h: 941, alt: 'Cafeteria with marble tables, velvet chairs and a green marble coffee counter beside the river', cap: 'Cafeteria concept' },
   { src: 'night', w: 1672, h: 941, alt: 'The tower at night with lit office windows', cap: 'The tower at night' },
 ] as const
 
