@@ -6,7 +6,7 @@ import { useEnquiry } from '@/lib/useEnquiry'
 
 /* Label shown here, and the interest name the enquiry API and CRM know. */
 const SPACES: Record<string, string> = {
-  Offices: 'Office spaces', 'High-street Retail': 'High-street retail', 'Terrace Dining': 'Terrace dining', 'Multiple / All': 'Not sure yet', 'General enquiry': 'Not sure yet',
+  Offices: 'Office spaces', 'Corporate Offices': 'Corporate offices', 'High-street Retail': 'High-street retail', 'Terrace Dining': 'Terrace dining', 'Multiple / All': 'Not sure yet', 'General enquiry': 'Not sure yet',
 }
 
 type F = { name: string; company: string; email: string; phone: string; space: string; size: string; message: string; consent: boolean }

@@ -577,12 +577,13 @@ form { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 24px; } .field:h
 
 /* Contact page */
 .contact-grid { display: grid; grid-template-columns: 1fr 360px; gap: 56px; align-items: start; }
-.contact-form { display: grid; gap: 18px; }
-.cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+/* One column: the general form rule has two, and .cf-row already pairs the fields. */
+.contact-form { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 18px; }
+.cf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }
 .cf-f { display: grid; gap: 6px; }
 .cf-f label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgb(195 204 214 / .5); }
 .cf-f input, .cf-f select, .cf-f textarea {
-  width: 100%; padding: 11px 14px; background: rgb(255 255 255 / .05); color: var(--ivory);
+  width: 100%; min-height: 48px; padding: 11px 14px; background: rgb(255 255 255 / .05); color: var(--ivory);
   border: 1px solid rgb(217 180 95 / .2); border-radius: 3px; font-size: 15px;
   transition: border-color .2s, background .2s, box-shadow .2s;
 }
