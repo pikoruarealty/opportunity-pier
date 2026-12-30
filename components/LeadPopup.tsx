@@ -258,7 +258,7 @@ export default function LeadPopup() {
                 <button className="lp-btn" type="submit" disabled={flow.busy}>
                   {flow.busy ? <><span className="lp-spinner" /> Please wait…</> : 'Get OTP →'}
                 </button>
-                <p className="lp-legal">By submitting you agree to be contacted by our sales team.</p>
+                <p className="lp-legal">By submitting you agree to be contacted by our sales team. <a href="/privacy" target="_blank" rel="noopener">Privacy notice</a></p>
               </form>
               <button className="lp-back lp-back-sm" type="button" onClick={back}>← Edit my answers</button>
             </div>

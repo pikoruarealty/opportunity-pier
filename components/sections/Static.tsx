@@ -160,7 +160,7 @@ export function Footer() {
 
       <div className="wrap">
         <div className="footer-bar">
-          <p>&copy; {year} The Opportunity Pier. All rights reserved.</p>
+          <p>&copy; {year} The Opportunity Pier. All rights reserved. <a href="/privacy">Privacy notice</a></p>
           <BackToTop />
         </div>
         <p className="legal">

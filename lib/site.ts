@@ -11,5 +11,7 @@ export const site = {
   whatsapp: null as string | null,
   email: null as string | null,
   rera: null as string | null,
+  /** Google Analytics 4 measurement ID. It is public. The privacy notice (app/privacy) mentions Google Analytics. */
+  ga4: 'G-WPQBVEZMS8',
   instagram: 'https://www.instagram.com/the_opportunitypier',
 }

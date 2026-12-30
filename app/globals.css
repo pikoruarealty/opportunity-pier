@@ -923,3 +923,5 @@ form { align-items: end; }
 .ip-link-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .ip-cta-strip p { margin-inline: auto; }
 @media (max-width: 767px) { .ip-link-grid { grid-template-columns: 1fr; } }
+.footer-bar a, .lp-legal a, .cf-consent a, .consent a { color: var(--copper); text-underline-offset: 3px; }
+.ip-prose p + .ip-h2 { margin-top: 56px; }

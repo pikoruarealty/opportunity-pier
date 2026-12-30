@@ -101,7 +101,7 @@ export default function Enquire() {
             </div>
             <div className="consent">
               <input id="consent" name="consent" type="checkbox" required {...a('consent')} />
-              <label htmlFor="consent">You can contact me about The Opportunity Pier using these details.</label>
+              <label htmlFor="consent">You can contact me about The Opportunity Pier using these details. <a href="/privacy" target="_blank" rel="noopener">Privacy notice</a></label>
               {errors.consent && <p id="consent-e" className="err">{errors.consent}</p>}
             </div>
             <button type="submit" className="btn solid enquire-submit" disabled={flow.busy}>

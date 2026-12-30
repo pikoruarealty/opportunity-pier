@@ -87,7 +87,7 @@ export default function ContactForm() {
       </div>
       <label className="cf-consent">
         <input id="cf-consent" type="checkbox" required checked={form.consent} onChange={set('consent')} {...a('consent')} />
-        <span>I agree to be contacted about this project by the sales team via call, SMS and email.</span>
+        <span>I agree to be contacted about this project by the sales team via call, SMS and email. <a href="/privacy" target="_blank" rel="noopener">Privacy notice</a></span>
       </label>
       {err('consent')}
       {flow.error && <p className="cf-err" role="alert">{flow.error}</p>}
