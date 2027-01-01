@@ -126,6 +126,7 @@ Keep these in every text you write or change, and never undo them:
 - **"Schedule a visit",** never "Arrange a visit".
 - **No floor plans on the website,** neither pictures nor downloads. Pages say that the sales team shares the floor plan on enquiry (`AskPlan`).
 - **"Oppier" belongs to the home page.** Searching it should open `/`, not `/about`. Keep the word out of the title, description and first lines of every other page, and link to `/` when you explain it.
+- First screen of the home page: the headline is "The first private commercial development on the Sabarmati Riverfront", in the owner's words. The opening film and the building strip run in a loop. On phones, choosing a floor first shows it in the picture, then goes back to the details.
 
 ## Getting quoted by AI assistants
 
