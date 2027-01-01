@@ -3,7 +3,7 @@ import { appendFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { after } from 'next/server'
 import { otpSubject, parsePhone, validateEnquiry, type Phone } from '@/lib/enquiry'
-import { leadsTable, sb, supabaseReady } from '@/lib/server/supabase'
+import { leadsTable, MICROSITE_TABLE, sb, supabaseReady } from '@/lib/server/supabase'
 import { domainTakesMail, NO_MAIL } from '@/lib/server/email'
 import { otpConfigured, tokenValid } from '@/lib/server/token'
 import { mailConfigured, notifyTeam, thankLead } from '@/lib/server/brevo'
@@ -26,16 +26,46 @@ function limited(key: string) {
 
 type LeadIn = {
   name: string; phone: Phone; email: string; interest: string; size: string; message: string
+  budget: string; transaction: string; company: string; popup: boolean
   score: number | null; category: string | null; verified: boolean; emailVerified: boolean; source: string; url: string | null; ip: string; ua: string
 }
 
+/** Same columns and wording as the other micro-sites. `id`, `created_at` and the crm_* columns are left to the database and the CRM sync. */
+function micrositeRow(l: LeadIn) {
+  const name = l.name.trim().replace(/\s+/g, ' ')
+  const [first, ...rest] = name.split(' ')
+  return {
+    job_id: l.source, site: l.source, name, first_name: first, last_name: rest.join(' ') || null, company: l.company || null,
+    phone: l.phone.india ? l.phone.number : l.phone.full, email: l.email,
+    requirement: l.transaction ? `${l.interest} (${l.transaction})` : l.interest, budget: l.budget || null,
+    message: [
+      l.verified ? 'Mobile checked by SMS code' : l.emailVerified ? 'Overseas number. Email checked by code, phone not checked' : 'Mobile not checked',
+      l.message, l.size && `Size needed: ${l.size}`, l.url && `Page: ${l.url}`,
+    ].filter(Boolean).join('\n'),
+    source: l.popup ? 'lead_gate' : 'contact_form',
+    verified_at: l.verified || l.emailVerified ? new Date().toISOString() : null,
+  }
+}
+
+async function saveLead(l: LeadIn) {
+  try {
+    return await sb(MICROSITE_TABLE, { method: 'POST', prefer: 'return=minimal', body: micrositeRow(l) })
+  } catch (e) {
+    // Only a clear refusal goes to the older table. After a timeout the row may exist, so that is an error instead of a duplicate.
+    const m = e instanceof Error ? e.message : ''
+    if (!/^supabase 4\d\d/.test(m)) throw e
+    console.error('[enquiry] microsite_leads refused the lead, saving to the older table:', m)
+  }
+  return saveToOlderTable(l)
+}
+
 /**
- * Save to the shared Supabase leads table. Two layouts are supported:
+ * The older leads table. Two layouts are supported:
  *  1. our own (project_slug, name, ...), created by supabase/migrations
  *  2. the existing shared CRM layout (source, first_name, last_name, requirement, ip_hash, ...)
  * Layout 2 is used automatically when the table does not have our columns.
  */
-async function saveLead(l: LeadIn) {
+async function saveToOlderTable(l: LeadIn) {
   try {
     return await sb(leadsTable(), {
       method: 'POST', prefer: 'return=minimal',
@@ -92,6 +122,7 @@ export async function POST(req: Request) {
     if (supabaseReady()) {
       await saveLead({
         name: data.name, phone, email: data.email || '', interest: data.interest, size: data.size || '', message: data.message || '',
+        budget: data.budget || '', transaction: data.transaction || '', company: data.company || '', popup: data.form === 'popup',
         score: data.leadScore ?? null, category: data.leadCategory ?? null, verified: phoneVerified, emailVerified,
         source: process.env.LEAD_PROJECT_SLUG || 'opportunity-pier', url: req.headers.get('referer')?.slice(0, 300) ?? null,
         ip: req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'local', ua: (req.headers.get('user-agent') ?? '').slice(0, 300),

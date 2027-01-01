@@ -24,7 +24,7 @@ export default function ContactForm() {
     e.preventDefault()
     const { company, space, ...rest } = form
     flow.submit({
-      ...rest, interest: SPACES[space] ?? 'Not sure yet', company_website: '',
+      ...rest, company: company.trim(), interest: SPACES[space] ?? 'Not sure yet', company_website: '',
       message: [company.trim() && `Company: ${company.trim()}`, space && `Interested in: ${space}`, form.message].filter(Boolean).join('\n'),
     })
   }

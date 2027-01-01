@@ -3,6 +3,9 @@ const base = () => (process.env.SUPABASE_URL ?? '').trim().replace(/\/(rest\/v1)
 const key = () => (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim()
 
 export const supabaseReady = () => Boolean(base() && key())
+/** The one table every micro-site saves to. Its structure is fixed: this site fits its data to it. */
+export const MICROSITE_TABLE = 'microsite_leads'
+/** The older table, used only if the shared one refuses a lead, so the lead is not lost. */
 export const leadsTable = () => process.env.SUPABASE_LEADS_TABLE || 'leads'
 
 export async function sb<T = unknown>(path: string, init: { method?: string; body?: unknown; prefer?: string } = {}): Promise<T> {

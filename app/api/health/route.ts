@@ -1,4 +1,4 @@
-import { leadsTable, sb, supabaseReady } from '@/lib/server/supabase'
+import { leadsTable, MICROSITE_TABLE, sb, supabaseReady } from '@/lib/server/supabase'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -22,6 +22,15 @@ export async function GET() {
           : /401|403|JWT|Invalid API key/i.test(m) ? 'rejected: wrong SUPABASE_URL or service_role key'
           : 'error'
       }
+    }
+  }
+  if (supabaseReady()) {
+    try {
+      await sb(`${MICROSITE_TABLE}?select=job_id,site,name,first_name,last_name,company,phone,email,requirement,budget,message,source,verified_at&limit=1`)
+      out.micrositeLeads = 'ok'
+    } catch (e) {
+      const m = e instanceof Error ? e.message : ''
+      out.micrositeLeads = /42P01|PGRST205/.test(m) ? 'missing: SUPABASE_URL points to another project' : /"code":"(\w+)"/.exec(m)?.[1] ?? 'error'
     }
   }
   if (supabaseReady() && out.leadsTable === 'ok') {

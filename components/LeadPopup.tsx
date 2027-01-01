@@ -135,6 +135,7 @@ export default function LeadPopup() {
       name, phone, email,
       interest: INTEREST[q.propertyType] ?? 'Not sure yet',
       size: '',
+      form: 'popup', budget: q.budget, transaction: q.transaction,
       message: [
         `Space: ${q.propertyType}`, `Transaction: ${q.transaction}`,
         `Budget: ${q.budget}`,

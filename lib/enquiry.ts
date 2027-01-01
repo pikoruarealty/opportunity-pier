@@ -4,6 +4,8 @@ export type Enquiry = {
   name: string; phone: string; email: string; interest: string; size: string
   message: string; consent: true
   leadScore?: number; leadCategory?: string
+  /** Set by the forms that ask for them, for their own columns in the shared leads table. */
+  budget?: string; transaction?: string; company?: string; form?: 'popup'
 }
 export type EnquiryErrors = Partial<Record<keyof Enquiry, string>>
 
@@ -96,5 +98,6 @@ export function validateEnquiry(input: Record<string, unknown>): { data?: Enquir
   const leadScore = typeof input.leadScore === 'number' ? input.leadScore : undefined
   const leadCategory = typeof input.leadCategory === 'string' ? input.leadCategory.slice(0, 20) : undefined
   return Object.keys(errors).length ? { errors }
-    : { data: { name, phone: parsePhone(phone)!.full, email, interest, size, message, consent: true, leadScore, leadCategory }, errors }
+    : { data: { name, phone: parsePhone(phone)!.full, email, interest, size, message, consent: true, leadScore, leadCategory,
+        budget: str('budget', 60), transaction: str('transaction', 30), company: str('company', 120), form: input.form === 'popup' ? 'popup' : undefined }, errors }
 }
