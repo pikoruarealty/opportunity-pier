@@ -15,7 +15,6 @@ export default function Spaces() {
   const [seen, setSeen] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
   const rows = useRef<(HTMLButtonElement | null)[]>([])
-  const plan = useRef<HTMLDialogElement>(null)
   const timer = useRef(0)
   const s = spaces[active]
 
@@ -71,7 +70,6 @@ export default function Spaces() {
                       <dl className="measure floor-facts">{b.facts.map(([t, v]) => <div key={t}><dt>{t}</dt><dd>{v}</dd></div>)}</dl>
                       <div className="panel-actions">
                         <a className="btn solid" href="#enquire" onClick={() => dispatchEvent(new CustomEvent('enquire-about', { detail: interest[b.id] }))}>Enquire about this space</a>
-                        {'plan' in b && <button type="button" className="btn line" onClick={() => plan.current?.showModal()}>View floor plan</button>}
                       </div>
                     </div>
                   </div>
@@ -81,14 +79,6 @@ export default function Spaces() {
           </div>
         </div>
       </div>
-      <dialog ref={plan} className="viewer plan" data-lenis-prevent aria-label={`${s.name} floor plan`} onClick={(e) => { if (e.target === plan.current) plan.current?.close() }}>
-        {'plan' in s && (
-          <div className="viewer-in">
-            <div className="viewer-bar"><p>{s.planNote} Indicative layout.</p><button type="button" onClick={() => plan.current?.close()}>Close</button></div>
-            <div className="plan-scroll" tabIndex={0} role="group" aria-label="Floor plan, scroll sideways to see all of it"><img src={`/img/${s.plan}.webp`} width={s.planSize[0]} height={s.planSize[1]} alt={`${s.name} floor plan`} loading="lazy" decoding="async" /></div>
-          </div>
-        )}
-      </dialog>
     </section>
   )
 }

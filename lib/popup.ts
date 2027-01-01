@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 /*
  * When the enquiry popup is on screen, on every page except the privacy notice:
- *  1. It opens 22 seconds after arriving, with an X.
- *  2. Closed with the X, it returns 22 seconds later without one and stays until the enquiry is sent.
+ *  1. It opens 45 seconds after arriving, with an X.
+ *  2. Closed with the X, it returns 45 seconds later without one and stays until the enquiry is sent.
  *  3. A refresh or another page neither restarts the wait nor removes an open popup.
  *  4. After an enquiry from any form it stays away for 30 days.
  */
-export const WAIT = 22_000
+export const WAIT = 45_000
 const REST = 30 * 864e5
 const DONE = 'lp-done'       // localStorage: when the enquiry was sent (set in lib/useEnquiry.ts)
 const CLOSED = 'lp-closed'   // localStorage: the X was used

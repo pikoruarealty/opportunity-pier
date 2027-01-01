@@ -1,5 +1,6 @@
 'use client'
 import { useRef, useState, type KeyboardEvent } from 'react'
+import EnquireAbout from '@/components/EnquireAbout'
 import Pic from '@/components/Pic'
 import { gallery } from '@/lib/content'
 
@@ -29,6 +30,7 @@ export default function Gallery() {
             </li>
           ))}
         </ul>
+        <EnquireAbout />
       </div>
       <dialog ref={box} className="viewer" data-lenis-prevent aria-label="Image gallery" onKeyDown={onKey} onClose={() => setAt(null)}
         onTouchStart={(e) => { touch.current = e.touches[0].clientX }}

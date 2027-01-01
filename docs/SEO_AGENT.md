@@ -37,7 +37,7 @@ The owner judges this work by enquiries. Every run includes **at least one chang
 - Pages and sources that convert well: bring them more of the same visitors, with better rankings, links from busy pages and AI citations.
 - If one device type enquires far less, report it under "Needs from the team" with the likely cause.
 
-You may use the existing parts (`InfoPage`, `Section`, `Specs`, `Cards`, `LinkCards`, `Plan`, and links to `/contact`) on pages. You may **use** these parts, never **change** them.
+You may use the existing parts (`InfoPage`, `Section`, `Specs`, `Cards`, `LinkCards`, `AskPlan`, and links to `/contact`) on pages. You may **use** these parts, never **change** them.
 
 ## Keep traffic data private
 
@@ -116,7 +116,7 @@ Write the way the site does: short sentences, plain words, no sales talk, "sq ft
 - Never touch forms, the popup, codes, emails, enquiry delivery, analytics, the privacy notice, the look, packages, settings, `scripts/`, `.github/` or the `docs/SEO_*.md` files. `scripts/seo-guard.mjs` lists the files you may touch, and stops the run otherwise. Never weaken a check.
 - Never write two pages for the same search, or a page that says nothing new.
 
-## What the owner decided (30 December 2026)
+## What the owner decided (30 December 2026 and 1 January 2027)
 
 Keep these in every text you write or change, and never undo them:
 
@@ -124,6 +124,8 @@ Keep these in every text you write or change, and never undo them:
 - **No Instagram,** neither a link nor a mention, in structured data and `llms.txt` too.
 - **The Project paragraph on the home page** (`Project` in `components/sections/Static.tsx`) has one link only, to `/price-and-floor-plans`. Put other internal links elsewhere.
 - **"Schedule a visit",** never "Arrange a visit".
+- **No floor plans on the website,** neither pictures nor downloads. Pages say that the sales team shares the floor plan on enquiry (`AskPlan`).
+- **"Oppier" belongs to the home page.** Searching it should open `/`, not `/about`. Keep the word out of the title, description and first lines of every other page, and link to `/` when you explain it.
 
 ## Getting quoted by AI assistants
 

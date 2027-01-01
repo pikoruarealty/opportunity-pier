@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { site } from '@/lib/site'
 
 /** Same limits as the <picture> below: phones, upright tablets, everything else. */
 const PHONE = '(max-aspect-ratio: 5/8)', UPRIGHT = '(max-aspect-ratio: 1/1)'
@@ -50,6 +51,7 @@ export default function Hero() {
           <span className="hero-line rise">The Sabarmati Riverfront <br />now has a business address.</span>
         </h1>
         <div className="hero-follow">
+          {site.tagline && <p className="hero-tagline">{site.tagline}</p>}
           <p>The Opportunity Pier stands directly on the waterfront in Ahmedabad, with the river in view from every floor.</p>
           <a className="btn solid" href="#enquire">Enquire Now</a>
         </div>

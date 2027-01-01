@@ -4,6 +4,24 @@ Every SEO change, with the period to compare against and a day to check what it 
 
 The website went live in the last week of December 2026, and Google Analytics was added on 30 December 2026, so the first entries have little or nothing to compare against.
 
+### 2027-01-01: "Oppier" moved from the About page to the home page
+- **Pages:** /, /about
+- **Change:** The home page title and its first question now say "Oppier". The About title, description, first lines and questions no longer do, and About links to the home page under that name.
+- **Why:** Google shows /about for "oppier", because that page explained the name and the home page only hinted at it. The owner wants visitors to start on the home page.
+- **Metric to watch:** Which page Google shows for "oppier"
+- **Baseline:** /about on 1 January 2027.
+- **Check on:** 2027-02-01
+- **Result:**
+
+### 2027-01-01: Floor plans on enquiry only
+- **Pages:** /offices, /corporate-offices, /price-and-floor-plans, /contact
+- **Change:** The two floor plan pictures are gone. Each page says how to ask for the plan, with a button to the form.
+- **Why:** The owner wants the sales team to show the plans after an enquiry.
+- **Metric to watch:** Position for searches with "floor plan" on /price-and-floor-plans, and enquiries from these pages.
+- **Baseline:** Very little data.
+- **Check on:** 2027-02-01
+- **Result:**
+
 ### 2026-12-30: What happens after an enquiry, on the contact page
 - **Pages:** /contact
 - **Change:** Four short questions under the form: what happens after sending, what to write, visits, and what can be seen beforehand. Links to price and floor plans and to corporate offices. The note beside the form no longer says that floor plans are only for registered enquirers, because the site shows them.

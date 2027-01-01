@@ -45,7 +45,7 @@ export default function Page() {
       {...meta}
       h1={<>How Much Office Space<br />Does Your Team Need?</>}
       lead="Multiply the number of people by the floor space you want for each, then convert the result to the area the seller quotes. At The Opportunity Pier in Ahmedabad, 20 people at 100 sq ft each need 2,000 sq ft built-up, which is 4,000 sq ft saleable area."
-      ctas={[{ href: '/contact', label: 'Ask Which Size Fits' }, { href: '/price-and-floor-plans', label: 'Sizes and Floor Plans' }]}
+      ctas={[{ href: '/contact', label: 'Ask Which Size Fits' }, { href: '/price-and-floor-plans', label: 'Sizes and Price' }]}
       faqTitle="Office size questions"
       faqs={faqs}
       closing="Tell us how many people you are planning for, and we will share what is available."

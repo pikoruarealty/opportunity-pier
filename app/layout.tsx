@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Manrope, Marcellus } from 'next/font/google'
 import Analytics from '@/components/Analytics'
 import LeadPopup from '@/components/LeadPopupLazy'
+import SteadyHeight from '@/components/SteadyHeight'
 import StickyCta from '@/components/StickyCta'
 import { site } from '@/lib/site'
 import './globals.css'
@@ -22,5 +23,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#06241f' }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en-IN" className={`${serif.variable} ${sans.variable} ${headline.variable}`}><body>{children}<StickyCta /><LeadPopup /><Analytics /></body></html>
+  return <html lang="en-IN" className={`${serif.variable} ${sans.variable} ${headline.variable}`}><body>{children}<SteadyHeight /><StickyCta /><LeadPopup /><Analytics /></body></html>
 }

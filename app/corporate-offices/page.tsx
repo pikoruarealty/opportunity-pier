@@ -1,10 +1,10 @@
-import InfoPage, { Cards, LinkCards, Plan, Section, Specs } from '@/components/InfoPage'
+import InfoPage, { AskPlan, Cards, LinkCards, Section, Specs } from '@/components/InfoPage'
 import { pageMeta, type Faqs } from '@/lib/metadata'
 
 const meta = {
   name: 'Corporate Offices',
   slug: 'corporate-offices',
-  description: 'Corporate offices of 6,500 to 16,000 sq ft on floors 9 to 16 of The Opportunity Pier, on the Sabarmati Riverfront in Ahmedabad. Floor plan and details.',
+  description: 'Corporate offices of 6,500 to 16,000 sq ft on floors 9 to 16 of The Opportunity Pier, on the Sabarmati Riverfront in Ahmedabad. Floor plans on enquiry.',
 }
 export const metadata = pageMeta({ ...meta, title: 'Corporate Office Space in Ahmedabad, 6,500 sq ft+' })
 
@@ -47,7 +47,7 @@ export default function Page() {
     >
       <Section title="Corporate floors at a glance"><Specs rows={specs} /></Section>
       <Section title="Corporate floor plan" alt>
-        <Plan name="plan-corporate" size={[1031, 287]} alt="9th floor corporate office plan of The Opportunity Pier" caption="9th floor plan. River side at the top, road side at the bottom. Indicative layout." />
+        <AskPlan>The sales team shares the plan of the floors that suit your company. Tell us the size you need, and ask for the plan.</AskPlan>
       </Section>
       <Section title="What to compare when you choose a corporate office"><Cards items={checks} /></Section>
       <Section title="Read next" alt>

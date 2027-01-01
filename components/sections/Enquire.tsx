@@ -42,7 +42,7 @@ export default function Enquire() {
   const a = (k: keyof EnquiryErrors) => ({ 'aria-invalid': errors[k] ? true : undefined, 'aria-describedby': errors[k] ? `${k}-e` : undefined })
 
   return (
-    <section id="enquire" className="enquire">
+    <section className="enquire">
 
       {/* Left: building image with heading floated at bottom */}
       <div className="enquire-visual" aria-hidden="true">
@@ -62,8 +62,8 @@ export default function Enquire() {
         </div>
       </div>
 
-      {/* Right: form panel */}
-      <div className="enquire-panel">
+      {/* Right: form panel. Every enquiry link leads here, so that on phones the form opens and not the picture above it. */}
+      <div id="enquire" className="enquire-panel">
         <p className="enquire-tag">Schedule a visit</p>
 
         {flow.step === 'otp' && <OtpStep flow={flow} />}

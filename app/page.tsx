@@ -17,7 +17,7 @@ import { faqSchema, pageMeta, projectSchema } from '@/lib/metadata'
 
 // Not in the layout: there, a page without its own metadata would claim to be the home page.
 export const metadata = pageMeta({
-  title: 'The Opportunity Pier, Ahmedabad | Riverfront Offices & Retail',
+  title: 'The Opportunity Pier (Oppier), Ahmedabad | Offices & Retail',
   description: 'The Opportunity Pier (Oppier) is a commercial tower on the Sabarmati Riverfront, Ahmedabad. Offices from 1,500 sq ft, corporate floors, retail and terrace dining.',
   slug: '',
   absolute: true,

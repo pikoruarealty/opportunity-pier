@@ -61,7 +61,7 @@ export default function Page() {
           ['/offices', 'Offices', '1,500 to 4,000 sq ft on floors 3 to 8.'],
           ['/corporate-offices', 'Corporate offices', '6,500 to 16,000 sq ft on floors 9 to 16.'],
           ['/retail', 'Retail shops', 'Three floors of shops along the road.'],
-          ['/price-and-floor-plans', 'Price and floor plans', 'Every size in one table, with plans, and how to get a price.'],
+          ['/price-and-floor-plans', 'Price and floor plans', 'Every size in one table, and how to get the plan and price.'],
         ]} />
       </Section>
     </InfoPage>

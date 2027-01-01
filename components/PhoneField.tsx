@@ -7,16 +7,19 @@ type Props = {
   /** Adds a hidden field with the full number, for forms that read FormData. */
   name?: string
   onChange?: (full: string) => void
+  /** A full number to start with, as onChange gave it. */
+  initial?: string
   placeholder?: string
   invalid?: boolean
   describedBy?: string
 }
 
 /** Mobile number with a searchable country list. India is chosen at the start. */
-export default function PhoneField({ id, name, onChange, placeholder, invalid, describedBy }: Props) {
+export default function PhoneField({ id, name, onChange, initial = '', placeholder, invalid, describedBy }: Props) {
   const list = useId()
-  const [country, setCountry] = useState<Country>(INDIA)
-  const [number, setNumber] = useState('')
+  const [first] = useState(() => splitNumber(initial, INDIA) ?? { country: INDIA, rest: initial })
+  const [country, setCountry] = useState<Country>(first.country)
+  const [number, setNumber] = useState(first.rest)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [at, setAt] = useState(0)

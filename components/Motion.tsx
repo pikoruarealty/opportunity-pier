@@ -5,12 +5,13 @@ export default function Motion() {
   useGSAP(() => {
     const mm = gsap.matchMedia()
     mm.add(MOTION, () => {
-      /* 1. Heading lines rise */
+      /* 1. Headings rise: line by line with a mouse. On phones and tablets in one piece, because cutting them into lines left single words on lines of their own there. */
       const splits: SplitText[] = []
       let live = true
-      document.fonts.ready.then(() => {
+      const headings = gsap.utils.toArray<HTMLElement>('[data-lines]')
+      if (matchMedia('(min-width: 900px) and (hover: hover)').matches) document.fonts.ready.then(() => {
         if (!live) return
-        gsap.utils.toArray<HTMLElement>('[data-lines]').forEach((el) => {
+        headings.forEach((el) => {
           splits.push(SplitText.create(el, {
             type: 'lines', mask: 'lines', autoSplit: true, linesClass: 'ln',
             onSplit: (s) => gsap.from(s.lines, {
@@ -20,6 +21,7 @@ export default function Motion() {
           }))
         })
       })
+      else headings.forEach((el) => gsap.from(el, { opacity: 0, y: 30, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }))
 
       /* 2. Images open from centre-crop */
       gsap.utils.toArray<HTMLElement>('[data-open]').forEach((el) => {

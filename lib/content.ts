@@ -6,12 +6,12 @@ export const spaces = [
     facts: [['Restaurants', 'Three'], ['Seating', 'Terrace, facing the river'], ['Also on this floor', 'Common gym and cafeteria']],
   },
   {
-    id: 'corporate', name: 'Corporate offices', floors: 'Floors 9–16', band: [11.2, 40.8], plan: 'plan-corporate', planNote: '9th floor plan. River side at the top, road side at the bottom.', planSize: [1031, 287],
+    id: 'corporate', name: 'Corporate offices', floors: 'Floors 9–16', band: [11.2, 40.8],
     text: 'Large configurations for companies that want to work on one level, across a floor plate of about 90,000 sq ft saleable area.',
     facts: [['Sizes', '6,500–16,000 sq ft'], ['Basis', 'Saleable area (SBU)'], ['Refuge areas', '11th and 15th floors']],
   },
   {
-    id: 'office', name: 'Office spaces', floors: 'Floors 3–8', band: [40.8, 73], plan: 'plan-office', planNote: '6th floor plan, typical of floors 5–7. River side at the top, road side at the bottom.', planSize: [1036, 275],
+    id: 'office', name: 'Office spaces', floors: 'Floors 3–8', band: [40.8, 73],
     text: 'Individual offices arranged around common passages and lifts, with a landscaped terrace on the 3rd floor overlooking the river.',
     facts: [['Sizes', '1,500–4,000 sq ft'], ['Basis', 'Saleable area (SBU)'], ['Corner offices', 'Around 4,000 sq ft, with river views']],
   },
@@ -39,7 +39,7 @@ export const gallery = [
   { src: 'perspective', w: 1672, h: 941, alt: 'The full tower seen from the road corner by day', cap: 'The tower by day' },
   { src: 'side', w: 1100, h: 2017, alt: 'Narrow end elevation with a slatted central spine and recessed copper terraces', cap: 'End elevation, 34 metres (112 ft) wide' },
   { src: 'retail', w: 1672, h: 941, alt: 'Glazed shopfronts beneath a slatted screen and planting', cap: 'Retail frontage' },
-  { src: 'cabin', w: 1672, h: 941, alt: 'Private cabin with a walnut desk, a lounge corner and a wide river view at sunset', cap: 'Owner’s cabin concept' },
+  { src: 'owner-cabin', w: 1672, h: 941, alt: 'Private cabin with a walnut desk, leather office chairs, bookshelves and a wide river view at sunset', cap: 'Owner’s cabin concept' },
   { src: 'sunset', w: 1672, h: 941, alt: 'The tower at sunset under a pink sky', cap: 'The tower at sunset' },
   { src: 'corporate', w: 1672, h: 941, alt: 'Open corporate office floor with glass meeting rooms', cap: 'Corporate floor concept' },
   { src: 'cafe', w: 1672, h: 941, alt: 'Cafeteria with marble tables, velvet chairs and a green marble coffee counter beside the river', cap: 'Cafeteria concept' },
@@ -47,6 +47,7 @@ export const gallery = [
 ] as const
 
 export const faqs = [
+  ['What is Oppier?', 'Oppier is the short name of The Opportunity Pier, a commercial tower on the Sabarmati Riverfront in Ahmedabad. Its website is oppier.in.'],
   ['Is the land freehold or leased?', 'It is leased for 99 years, commencing January 2027. The plot has been allotted by the Sabarmati Riverfront Development Corporation Ltd.'],
   ['What is the smallest unit available?', 'Units start from 1,500 sq ft saleable area.'],
   ['What is the difference between carpet, built-up and saleable area?', 'Carpet area is the net usable floor area inside the premises. Built-up area adds the external walls. Saleable area adds a proportionate share of common areas such as lobbies, corridors and lifts. At The Opportunity Pier, the saleable area is twice the built-up area.'],
