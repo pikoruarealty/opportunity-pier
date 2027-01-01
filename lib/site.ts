@@ -12,7 +12,7 @@ export const site = {
   email: null as string | null,
   rera: null as string | null,
   /** The line from the brochure, under the headline on the first screen. */
-  tagline: null as string | null,
+  tagline: 'The first private development on the Sabarmati Riverfront',
   /** Google Analytics 4 measurement ID. It is public. The privacy notice (app/privacy) mentions Google Analytics. */
   ga4: 'G-WPQBVEZMS8',
 }

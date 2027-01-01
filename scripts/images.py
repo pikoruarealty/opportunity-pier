@@ -1,5 +1,5 @@
 """usage: python images.py <supplied renders dir> <deck media dir> <hero dir> <public/img>
-cabin and cafe are AI concept images, saved by hand (1672x941 and 800x450)."""
+owner-cabin and cafe are AI concept images, saved by hand (1672x941 and 800x450)."""
 import sys
 from PIL import Image
 sup, deck, hero, out = sys.argv[1:]

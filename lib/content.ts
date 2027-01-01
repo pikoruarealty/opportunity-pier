@@ -39,7 +39,7 @@ export const gallery = [
   { src: 'perspective', w: 1672, h: 941, alt: 'The full tower seen from the road corner by day', cap: 'The tower by day' },
   { src: 'side', w: 1100, h: 2017, alt: 'Narrow end elevation with a slatted central spine and recessed copper terraces', cap: 'End elevation, 34 metres (112 ft) wide' },
   { src: 'retail', w: 1672, h: 941, alt: 'Glazed shopfronts beneath a slatted screen and planting', cap: 'Retail frontage' },
-  { src: 'cabin', w: 1672, h: 941, alt: 'Private cabin with a walnut desk, a lounge corner and a wide river view at sunset', cap: 'Owner’s cabin concept' },
+  { src: 'owner-cabin', w: 1672, h: 941, alt: 'Private cabin with a walnut desk, leather office chairs, bookshelves and a wide river view at sunset', cap: 'Owner’s cabin concept' },
   { src: 'sunset', w: 1672, h: 941, alt: 'The tower at sunset under a pink sky', cap: 'The tower at sunset' },
   { src: 'corporate', w: 1672, h: 941, alt: 'Open corporate office floor with glass meeting rooms', cap: 'Corporate floor concept' },
   { src: 'cafe', w: 1672, h: 941, alt: 'Cafeteria with marble tables, velvet chairs and a green marble coffee counter beside the river', cap: 'Cafeteria concept' },

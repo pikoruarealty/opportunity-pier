@@ -238,7 +238,7 @@ figcaption { font-size: 13px; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tile button:hover img { transform: scale(1.045); } .tile button:hover::after { opacity: 1; } }
 .tile p { font-size: 14px; margin-top: 9px; color: var(--ink); }
 .t-perspective { grid-column: span 8; } .t-side { grid-column: span 4; grid-row: span 2; display: flex; flex-direction: column; } .t-side button { flex: 1; position: relative; min-height: 0; } .t-side img { position: absolute; inset: 0; }
-.t-retail, .t-cabin { grid-column: span 4; } .t-sunset { grid-column: span 12; } .t-sunset img { aspect-ratio: 2/1; object-position: 50% 30%; }
+.t-retail, .t-owner-cabin { grid-column: span 4; } .t-sunset { grid-column: span 12; } .t-sunset img { aspect-ratio: 2/1; object-position: 50% 30%; }
 .t-corporate, .t-cafe, .t-night { grid-column: span 4; }
 .viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 0; background: var(--navy); color: var(--ivory); }
 .viewer :focus-visible { outline-color: var(--copper) !important; }
@@ -303,7 +303,7 @@ form { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 24px; } .field:h
   .facade-head { flex-direction: column; align-items: start; gap: 12px; } .facade-count span { text-align: left; min-width: 0; }
   .facade-h { font-size: clamp(2rem, 7vw, 3rem) !important; white-space: normal !important; }
   .facade-strip { width: calc(calc(var(--svh) * 40) * 2600 / 455); } .spec { grid-template-columns: 1fr; } .distances { min-height: 0; }
-  .tiles { grid-template-columns: 1fr 1fr; } .tile { grid-column: 1 / -1 !important; } .t-side button { min-height: 120vw; } .t-retail, .t-cabin, .t-corporate, .t-cafe { grid-column: span 1 !important; } .t-sunset img { aspect-ratio: 16/9; }
+  .tiles { grid-template-columns: 1fr 1fr; } .tile { grid-column: 1 / -1 !important; } .t-side button { min-height: 120vw; } .t-retail, .t-owner-cabin, .t-corporate, .t-cafe { grid-column: span 1 !important; } .t-sunset img { aspect-ratio: 16/9; }
   .river-img img { aspect-ratio: 4/3; } .river-img figcaption { position: static; background: none; padding: 8px var(--pad); color: var(--mist); }
 }
 @media (max-width: 560px) { form { grid-template-columns: 1fr; } .measure > div { grid-template-columns: 2fr 3fr; } }

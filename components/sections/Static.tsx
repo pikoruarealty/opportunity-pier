@@ -27,7 +27,7 @@ export function River() {
   return (
     <section id="river" className="river" aria-labelledby="river-h">
       <figure data-open className="river-img">
-        <Pic name="cabin" w={1672} h={941} alt="Concept private cabin for a business owner, with a walnut desk and floor-to-ceiling glass looking across a wide river to the city" />
+        <Pic name="owner-cabin" w={1672} h={941} alt="Concept private cabin for a business owner, with a high-back leather chair, a walnut desk with a laptop, two visitor chairs and a wide river view" />
         <figcaption>Concept interior. View shown for illustration.</figcaption>
       </figure>
       <div className="wrap river-copy">
