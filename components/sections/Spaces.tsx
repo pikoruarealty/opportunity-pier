@@ -7,28 +7,67 @@ import { spaces } from '@/lib/content'
 
 const interest: Record<string, string> = { dining: 'Terrace dining', corporate: 'Corporate offices', office: 'Office spaces', retail: 'High-street retail' }
 
+/** How long the page stays on the picture, in milliseconds. */
+const STAY = 1500
+
 export default function Spaces() {
   const [active, setActive] = useState(1)
   const [open, setOpen] = useState(true)
+  // The floors lit up in the picture. On phones they follow once the picture is on the screen.
+  const [lit, setLit] = useState(1)
   // Until the first tap, the floors light up one after another to show that they can be chosen.
   const [touched, setTouched] = useState(false)
   const [seen, setSeen] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
   const rows = useRef<(HTMLButtonElement | null)[]>([])
+  const picture = useRef<HTMLDivElement>(null)
   const timer = useRef(0)
-  const s = spaces[active]
+  const stopTrip = useRef<(() => void) | null>(null)
+  const s = spaces[lit]
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect() } }, { threshold: 0.25 })
     io.observe(grid.current!)
-    return () => { io.disconnect(); clearTimeout(timer.current) }
+    return () => { io.disconnect(); clearTimeout(timer.current); stopTrip.current?.() }
   }, [])
 
+  /** Phones and tablets, where the picture is above the list and out of sight: up to the picture, the floors light up, back down to the details. */
+  const trip = (k: number) => {
+    const lenis = smooth.current!, img = picture.current!
+    const ease = (t: number) => (1 - Math.cos(Math.PI * t)) / 2
+    let wait = 0
+    const end = () => {
+      clearTimeout(wait)
+      removeEventListener('touchstart', leave); removeEventListener('wheel', leave)
+      stopTrip.current = null
+    }
+    // Whoever touches the page during the trip stays where they are.
+    const leave = () => { end(); lenis.scrollTo(lenis.scroll, { immediate: true }); setLit(k); ScrollTrigger.refresh() }
+    stopTrip.current = end
+    addEventListener('touchstart', leave, { passive: true }); addEventListener('wheel', leave, { passive: true })
+    // In numbers, because Lenis adds the page's scroll padding to an element.
+    const go = (el: HTMLElement, top: number) => lenis.scrollTo(scrollY + el.getBoundingClientRect().top - top, { duration: 0.75, easing: ease, force: true })
+    go(img, Math.max(88, (innerHeight - img.offsetHeight) / 2))
+    wait = window.setTimeout(() => {
+      // The sections below have moved.
+      ScrollTrigger.refresh()
+      setLit(k)
+      wait = window.setTimeout(() => {
+        go(rows.current[k]!, 80)
+        wait = window.setTimeout(end, 800)
+      }, STAY)
+    }, 800)
+  }
+
   const choose = (k: number, toggle = false) => {
+    const opens = !(toggle && k === active && open)
     setTouched(true)
-    setOpen(toggle && k === active ? !open : true)
+    setOpen(opens)
     setActive(k)
     clearTimeout(timer.current)
+    stopTrip.current?.()
+    if (toggle && opens && smooth.current && matchMedia('(max-width: 899px)').matches) { trip(k); return }
+    setLit(k)
     timer.current = window.setTimeout(() => {
       // The sections below have moved, and closing a panel above can push the chosen row off the screen.
       ScrollTrigger.refresh()
@@ -47,7 +86,7 @@ export default function Spaces() {
         <p className="spaces-hint" data-touched={touched || undefined}><i aria-hidden="true" />Tap a floor to see what is inside.</p>
         <div className="spaces-grid" ref={grid} data-tour={(seen && !touched) || undefined}>
           <figure className="stack">
-            <div className="stack-img">
+            <div className="stack-img" ref={picture}>
               <Pic name="elevation" w={1672} h={941} sizes="(max-width: 899px) 100vw, 60vw" alt="Front elevation of the tower" />
               <span className="dim" style={{ top: 0, height: `${s.band[0]}%` }} />
               <span className="dim" style={{ top: `${s.band[1]}%`, height: `${100 - s.band[1]}%` }} />

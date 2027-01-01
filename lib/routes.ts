@@ -1,6 +1,6 @@
 /** Every public page. `updated` is the day its content last really changed: search engines ignore dates that always say "today". */
 export const routes: { path: string; updated: string; priority: number; images?: string[] }[] = [
-  { path: '', updated: '2027-01-01', priority: 1, images: ['/img/perspective-l.webp', '/img/sunset-l.webp', '/img/night-l.webp', '/img/retail-l.webp', '/img/owner-cabin-l.webp', '/img/corporate-l.webp', '/img/cafe-l.webp', '/img/side-l.webp'] },
+  { path: '', updated: '2027-01-01', priority: 1, images: ['/img/perspective-l.webp', '/img/sunset-l.webp', '/img/night-l.webp', '/img/retail-l.webp', '/img/executive-cabin-l.webp', '/img/corporate-l.webp', '/img/cafe-l.webp', '/img/side-l.webp'] },
   { path: '/offices', updated: '2027-01-01', priority: 0.9, images: ['/img/office-l.webp'] },
   { path: '/corporate-offices', updated: '2027-01-01', priority: 0.9, images: ['/img/corporate-l.webp'] },
   { path: '/price-and-floor-plans', updated: '2027-01-01', priority: 0.9 },

@@ -15,8 +15,8 @@ export default function Header() {
     let raf = 0
     const tick = () => {
       raf = 0
-      // The name stands above the headline, so the logo waits until that has scrolled away.
-      setSolid(scrollY > innerHeight * 0.3)
+      // The headline must not slide under the logo and the menu without a background.
+      setSolid(scrollY > 12)
       const max = document.documentElement.scrollHeight - innerHeight
       if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`
     }
