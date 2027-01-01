@@ -1,5 +1,6 @@
 import Pic from '@/components/Pic'
 import Accordion from '@/components/Accordion'
+import EnquireAbout from '@/components/EnquireAbout'
 import { amenities, faqs } from '@/lib/content'
 import BackToTop from '@/components/BackToTop'
 import { site } from '@/lib/site'
@@ -34,6 +35,7 @@ export function River() {
         <div>
           <p data-reveal>The building stands directly on the waterfront, and every level overlooks the Sabarmati, up to the restaurants on the 17th floor.</p>
           <p data-reveal>Around it, the riverfront runs for 11.25 km through the city, with landscaped open spaces, sports infrastructure and event venues that draw visitors through the year.</p>
+          <EnquireAbout />
         </div>
       </div>
     </section>
@@ -54,6 +56,7 @@ export function Amenities() {
             </section>
           ))}
         </div>
+        <EnquireAbout />
       </div>
     </section>
   )

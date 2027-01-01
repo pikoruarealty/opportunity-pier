@@ -14,7 +14,7 @@ const faqs: Faqs = [
   ['What happens after I send the form?', 'You get a one-time code by SMS, or by email if your number is from outside India. Enter it to send the enquiry. The sales team then contacts you within one business day.'],
   ['What should I write in the message?', 'The size you need or the number of people, the kind of space, and whether you want to buy or lease. If you want to see the site, add the days that suit you.'],
   ['Can I visit the site?', 'Yes. Ask for a visit in the message. The sales team arranges a time and shares the exact directions.'],
-  ['Can I see sizes and floor plans before I enquire?', 'Yes. The sizes by floor and two indicative floor plans are on the page “Price and floor plans”. The current price and availability are shared on enquiry.'],
+  ['Can I see sizes and floor plans before I enquire?', 'The sizes by floor are on the page “Price and floor plans”. The floor plan, the current price and the availability are shared on enquiry.'],
 ]
 
 export default function ContactPage() {
@@ -53,7 +53,7 @@ export default function ContactPage() {
                   <li><Link href="/about">About the project</Link></li>
                 </ul>
                 <div className="contact-info-divider" />
-                <p className="contact-note">We respond to all enquiries within one business day. Sizes and indicative floor plans are on this website. Availability and pricing are shared only after you confirm your details with a one-time code.</p>
+                <p className="contact-note">We respond to all enquiries within one business day. Sizes are on this website. Floor plans, availability and pricing are shared only after you confirm your details with a one-time code.</p>
               </div>
             </aside>
           </div>

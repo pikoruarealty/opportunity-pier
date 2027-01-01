@@ -1,6 +1,7 @@
 'use client'
 import { useRef } from 'react'
 import { gsap, MOTION, ScrollTrigger, useGSAP } from '@/lib/gsap'
+import EnquireAbout from '@/components/EnquireAbout'
 import Pic from '@/components/Pic'
 
 // The façade's two ends within the 2600px panorama, so the ruler is true to scale.
@@ -16,7 +17,7 @@ export default function Facade() {
   const metres = useRef<HTMLSpanElement>(null)
   const ft = useRef<HTMLElement>(null)
 
-  // Plays once by itself when the building comes into view, on phones too. Afterwards the strip can be swiped.
+  // Plays once by itself when the building comes into view, on phones too: along the building, then back to where it began. Afterwards the strip can be swiped.
   useGSAP(() => {
     const mm = gsap.matchMedia()
     mm.add(MOTION, () => {
@@ -26,12 +27,13 @@ export default function Facade() {
       box.dataset.walking = 'true'
       box.scrollLeft = 0
       count(0)
-      const finish = () => { delete box.dataset.walking; gsap.set(el, { clearProps: 'transform' }); box.scrollLeft = box.scrollWidth; count(LENGTH) }
-      const tween = gsap.to(walk, {
-        p: 1, duration: 5, ease: 'sine.inOut', paused: true, onComplete: finish,
-        // Measured on every step, so turning the phone half way through does no harm.
-        onUpdate: () => { gsap.set(el, { x: -walk.p * Math.max(0, el.offsetWidth - box.clientWidth) }); count(walk.p * LENGTH) },
-      })
+      const finish = () => { delete box.dataset.walking; gsap.set(el, { clearProps: 'transform' }); box.scrollLeft = 0; count(LENGTH) }
+      // Measured on every step, so turning the phone half way through does no harm.
+      const move = () => gsap.set(el, { x: -walk.p * Math.max(0, el.offsetWidth - box.clientWidth) })
+      const tween = gsap.timeline({ paused: true, onComplete: finish })
+        .to(walk, { p: 1, duration: 5, ease: 'sine.inOut', onUpdate: () => { move(); count(walk.p * LENGTH) } })
+        // The number stays at the full length on the way back.
+        .to(walk, { p: 0, duration: 2.4, ease: 'sine.inOut', onUpdate: move }, '+=0.6')
       const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); tween.play() } }, { threshold: 0.6 })
       io.observe(box)
       return () => { io.disconnect(); tween.kill(); if (box.isConnected && metres.current) finish() }
@@ -69,6 +71,7 @@ export default function Facade() {
             <div><dt>Glazing</dt><dd>Solar-control, specified to reduce heat gain</dd></div>
           </dl>
           <p className="by">Architect - Blocher Partners</p>
+          <EnquireAbout />
         </div>
       </div>
     </section>

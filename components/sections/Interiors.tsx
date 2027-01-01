@@ -1,6 +1,7 @@
 'use client'
 import { useRef } from 'react'
 import { gsap, useGSAP } from '@/lib/gsap'
+import EnquireAbout from '@/components/EnquireAbout'
 import Pic from '@/components/Pic'
 
 const rooms = [
@@ -30,10 +31,10 @@ export default function Interiors() {
   return (
     <section ref={root} className="interiors" aria-label="Interior concepts">
       <div className="interiors-pin">
-        {rooms.map((r) => (
+        {rooms.map((r, k) => (
           <figure key={r.src} className="room">
             <Pic name={r.src} w={1672} h={941} alt={r.alt} />
-            <figcaption><h2>{r.title}</h2><p>{r.text}</p><small>Concept interior. Units are handed over without furniture, ceilings or lighting.</small></figcaption>
+            <figcaption><h2>{r.title}</h2><p>{r.text}</p><small>Concept interior. Units are handed over without furniture, ceilings or lighting.</small>{k === rooms.length - 1 && <EnquireAbout />}</figcaption>
           </figure>
         ))}
       </div>

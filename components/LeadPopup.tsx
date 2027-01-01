@@ -30,9 +30,15 @@ const DEFAULT_BUDGET = ['Below ₹1 Cr', '₹1 Cr – ₹3 Cr', '₹3 Cr – ₹
 
 type Qual = {
   propertyType: string; transaction: string; budget: string
-  employees: string; fbExperience: string
+  fbExperience: string
 }
-const EMPTY: Qual = { propertyType: '', transaction: '', budget: '', employees: '', fbExperience: '' }
+const EMPTY: Qual = { propertyType: '', transaction: '', budget: '', fbExperience: '' }
+
+/* Answers so far, kept in this browser tab only, so a reload or a closed popup does not lose them. */
+const DRAFT = 'lp-draft'
+type Draft = { page: Step; q: Qual; name: string; phone: string; email: string }
+function readDraft(): Partial<Draft> { try { return JSON.parse(sessionStorage.getItem(DRAFT) ?? '{}') ?? {} } catch { return {} } }
+function dropDraft() { try { sessionStorage.removeItem(DRAFT) } catch { /* private mode */ } }
 
 /* ─── Chip group ─── */
 function Chips({ opts, val, set }: { opts: string[]; val: string; set: (v: string) => void }) {
@@ -64,12 +70,13 @@ const FLOW: Step[] = ['q1', 'q2', 'q3', 'contact', 'otp', 'done']
 export default function LeadPopup() {
   const popup               = usePopup(usePathname())
   const { show }            = popup
-  const [page, setStep]     = useState<Step>('q1')
-  const [q, setQ]           = useState<Qual>(EMPTY)
-  const [name, setName]     = useState('')
-  const [phone, setPhone]   = useState('')
-  const [email, setEmail]   = useState('')
-  const flow = useEnquiry(() => setTimeout(popup.finish, 9000))
+  const [draft]             = useState(readDraft)
+  const [page, setStep]     = useState<Step>(draft.page ?? 'q1')
+  const [q, setQ]           = useState<Qual>({ ...EMPTY, ...draft.q })
+  const [name, setName]     = useState(draft.name ?? '')
+  const [phone, setPhone]   = useState(draft.phone ?? '')
+  const [email, setEmail]   = useState(draft.email ?? '')
+  const flow = useEnquiry(() => { dropDraft(); setTimeout(popup.finish, 9000) })
   const { errors } = flow
   const nameRef             = useRef<HTMLInputElement>(null)
 
@@ -77,6 +84,11 @@ export default function LeadPopup() {
   const step: Step = page === 'contact' ? (flow.step === 'form' ? 'contact' : flow.step === 'otp' ? 'otp' : 'done') : page
 
   const card = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (flow.step === 'sent' || (page === 'q1' && !q.propertyType)) return
+    try { sessionStorage.setItem(DRAFT, JSON.stringify({ page, q, name, phone, email } satisfies Draft)) } catch { /* private mode */ }
+  }, [page, q, name, phone, email, flow.step])
 
   /* Keep keyboard focus inside it. */
   useEffect(() => {
@@ -139,7 +151,6 @@ export default function LeadPopup() {
       message: [
         `Space: ${q.propertyType}`, `Transaction: ${q.transaction}`,
         `Budget: ${q.budget}`,
-        q.employees ? `Employees: ${q.employees}` : '',
         q.fbExperience ? `F&B: ${q.fbExperience}` : '',
       ].filter(Boolean).join('\n'),
       consent: true, company_website: '',
@@ -189,12 +200,6 @@ export default function LeadPopup() {
               <h2 className="lp-title" tabIndex={-1}>Are you looking to buy or lease?</h2>
               <Chips opts={['Buy', 'Lease', 'Open to both']} val={q.transaction}
                 set={v => { qset('transaction')(v); qset('budget')('') }} />
-              {q.propertyType === 'Office' && (
-                <div className="lp-cond">
-                  <p className="lp-cond-label">How many people will use the office?</p>
-                  <Chips opts={['1 – 10', '11 – 25', '26 – 50', '51 – 100', '100+']} val={q.employees} set={qset('employees')} />
-                </div>
-              )}
               {q.propertyType === 'Rooftop Café' && (
                 <div className="lp-cond">
                   <p className="lp-cond-label">Do you have F&amp;B / restaurant experience?</p>
@@ -235,7 +240,7 @@ export default function LeadPopup() {
                 </div>
                 <div className="lp-f">
                   <label htmlFor="lp-phone">Mobile number *</label>
-                  <PhoneField id="lp-phone" placeholder="Your mobile number" onChange={setPhone} invalid={!!errors.phone} describedBy={errors.phone ? 'lp-phone-e' : undefined} />
+                  <PhoneField id="lp-phone" initial={phone} placeholder="Your mobile number" onChange={setPhone} invalid={!!errors.phone} describedBy={errors.phone ? 'lp-phone-e' : undefined} />
                   {errFor('phone')}
                 </div>
                 <div className="lp-f">

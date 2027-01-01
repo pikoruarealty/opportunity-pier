@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import EnquireAbout from '@/components/EnquireAbout'
 import { places } from '@/lib/content'
 import { distance } from '@/lib/measure'
 
@@ -29,6 +30,7 @@ export default function Location() {
           ))}
         </ul>
         <p className="note">Line lengths are to scale within each group. Distances are approximate, as stated in the project documents. Further out: Gandhinagar 30 km, Nadiad 50 km, Vadodara 100 km.</p>
+        <EnquireAbout />
       </div>
     </section>
   )

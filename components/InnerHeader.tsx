@@ -28,7 +28,7 @@ export default function InnerHeader() {
           <Link key={n.href} href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</Link>
         ))}
       </nav>
-      <Link className="header-cta" href="/contact">Enquire Now</Link>
+      <Link className="header-cta" href="/contact#enquiry-form">Enquire Now</Link>
       <button type="button" className="menu-btn" aria-label="Menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}><MenuIcon /></button>
 
       {/* showModal, not the open attribute: an open dialog without it sits inside the page, scrolls away and covers the form. */}
@@ -39,7 +39,7 @@ export default function InnerHeader() {
         </div>
         <nav aria-label="Mobile">
           {NAV.map(n => <Link key={n.href} href={n.href} onClick={close}>{n.label}</Link>)}
-          <Link href="/contact" onClick={close}>Enquire Now</Link>
+          <Link href="/contact#enquiry-form" onClick={close}>Enquire Now</Link>
         </nav>
       </dialog>
     </header>

@@ -11,6 +11,8 @@ export const site = {
   whatsapp: null as string | null,
   email: null as string | null,
   rera: null as string | null,
+  /** The line from the brochure, under the headline on the first screen. */
+  tagline: null as string | null,
   /** Google Analytics 4 measurement ID. It is public. The privacy notice (app/privacy) mentions Google Analytics. */
   ga4: 'G-WPQBVEZMS8',
 }

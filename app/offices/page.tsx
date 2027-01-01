@@ -1,10 +1,10 @@
-import InfoPage, { Cards, LinkCards, Plan, Section, Specs } from '@/components/InfoPage'
+import InfoPage, { AskPlan, Cards, LinkCards, Section, Specs } from '@/components/InfoPage'
 import { pageMeta, type Faqs } from '@/lib/metadata'
 
 const meta = {
   name: 'Office Spaces',
   slug: 'offices',
-  description: 'River-view office space at The Opportunity Pier, Ahmedabad: 1,500 to 4,000 sq ft offices on floors 3 to 8, corporate floors on 9 to 16. See sizes and plans.',
+  description: 'River-view office space at The Opportunity Pier, Ahmedabad: 1,500 to 4,000 sq ft offices on floors 3 to 8, corporate floors on 9 to 16. Floor plans on enquiry.',
 }
 export const metadata = pageMeta({ ...meta, title: 'Office Space on Sabarmati Riverfront, Ahmedabad' })
 
@@ -51,7 +51,7 @@ export default function Page() {
       {...meta}
       h1={<>Office Space on the<br />Sabarmati Riverfront, Ahmedabad</>}
       lead="The Opportunity Pier has individual offices of 1,500 to 4,000 sq ft on floors 3 to 8, and corporate offices of 6,500 to 16,000 sq ft on floors 9 to 16. Every level overlooks the river. Sizes are saleable area. Current prices and site visits are on enquiry."
-      ctas={[{ href: '/contact', label: 'Request Availability' }, { href: '/price-and-floor-plans', label: 'Sizes and Floor Plans' }]}
+      ctas={[{ href: '/contact', label: 'Request Availability' }, { href: '/price-and-floor-plans', label: 'Sizes and Price' }]}
       faqTitle="Office questions"
       faqs={faqs}
       closing="Tell us the size you need and we will share what is available."
@@ -60,8 +60,8 @@ export default function Page() {
       <Section title="Office specifications"><Specs rows={specs} /></Section>
       <Section title="Which size fits your team?" alt><Cards items={fit} /></Section>
       <Section title="What a working day here includes"><Cards items={features} /></Section>
-      <Section title="Typical office floor plan" alt>
-        <Plan name="plan-office" size={[1036, 275]} alt="6th floor office plan of The Opportunity Pier" caption="6th floor plan, typical of floors 5 to 7. River side at the top, road side at the bottom. Indicative layout." />
+      <Section title="Office floor plans" alt>
+        <AskPlan>The sales team shares the floor plan of the offices that fit your size. Tell us how much space you need, and ask for the plan.</AskPlan>
       </Section>
       <Section title="Compare spaces, and read before you visit">
         <LinkCards items={[

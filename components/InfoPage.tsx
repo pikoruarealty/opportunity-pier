@@ -66,11 +66,7 @@ export function LinkCards({ items }: { items: readonly (readonly [string, string
   return <div className="ip-link-grid">{items.map(([href, t, b]) => <Link key={href} href={href} className="ip-link-card"><h3>{t} →</h3><p>{b}</p></Link>)}</div>
 }
 
-export function Plan({ name, size, alt, caption }: { name: string; size: readonly [number, number]; alt: string; caption: string }) {
-  return (
-    <figure className="ip-figure">
-      <div className="ip-plan" tabIndex={0} role="group" aria-label={`${alt}, scroll sideways to see all of it`}><img src={`/img/${name}.webp`} width={size[0]} height={size[1]} alt={alt} loading="lazy" decoding="async" /></div>
-      <figcaption>{caption}</figcaption>
-    </figure>
-  )
+/** Floor plans are not shown on the website: the sales team shares them after an enquiry. */
+export function AskPlan({ children }: { children: ReactNode }) {
+  return <><p className="ip-body-text">{children}</p><Link href="/contact#enquiry-form" className="btn solid">Ask for the Floor Plan</Link></>
 }

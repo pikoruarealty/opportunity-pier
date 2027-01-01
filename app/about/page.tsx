@@ -4,9 +4,9 @@ import { pageMeta, type Faqs } from '@/lib/metadata'
 const meta = {
   name: 'About',
   slug: 'about',
-  description: 'The Opportunity Pier, or Oppier, is a commercial tower on the Sabarmati Riverfront in Ahmedabad by E-City Ventures and Suncity Projects. Facts and team.',
+  description: 'The Opportunity Pier is a commercial tower on the Sabarmati Riverfront in Ahmedabad by E-City Ventures and Suncity Projects. Facts and team.',
 }
-export const metadata = pageMeta({ ...meta, title: 'About The Opportunity Pier (Oppier), Ahmedabad' })
+export const metadata = pageMeta({ ...meta, title: 'About the Project and Its Developers' })
 
 const facts = [
   ['Location', 'Sabarmati Riverfront, Ahmedabad'],
@@ -20,7 +20,6 @@ const facts = [
 ] as const
 
 const faqs: Faqs = [
-  ['What is Oppier?', 'Oppier is the short name of The Opportunity Pier, a commercial tower on the Sabarmati Riverfront in Ahmedabad. Its website is oppier.in.'],
   ['Who is developing The Opportunity Pier?', 'E-City Ventures and Suncity Projects Pvt. Ltd.'],
   ['Who is the architect?', 'Blocher Partners. Ducon Consultants is the structural consultant and Aashir Engineering the MEPF consultant.'],
   ['Is the land freehold or leased?', 'The plot was allotted by the Sabarmati Riverfront Development Corporation Ltd, and the land is leased for 99 years from January 2027.'],
@@ -31,7 +30,7 @@ export default function Page() {
     <InfoPage
       {...meta}
       h1="About The Opportunity Pier"
-      lead="The Opportunity Pier, Oppier for short, is a commercial tower on the Sabarmati Riverfront in Ahmedabad. It brings offices, high-street retail and terrace dining together in one building, 130 metres (427 ft) wide and 66.13 metres (217 ft) tall."
+      lead="The Opportunity Pier is a commercial tower on the Sabarmati Riverfront in Ahmedabad. It brings offices, high-street retail and terrace dining together in one building, 130 metres (427 ft) wide and 66.13 metres (217 ft) tall."
       faqTitle="About the project"
       faqs={faqs}
       closing="Learn more about The Opportunity Pier from the sales team."
@@ -49,11 +48,11 @@ export default function Page() {
       </section>
       <Section title="Explore the project">
         <LinkCards items={[
-          ['/', 'The Opportunity Pier', 'The project’s main page, with images and all amenities.'],
+          ['/', 'The Opportunity Pier (Oppier)', 'The project’s main page, with images and all amenities.'],
           ['/offices', 'Office spaces', '1,500 to 4,000 sq ft, on floors 3 to 8.'],
           ['/corporate-offices', 'Corporate offices', '6,500 to 16,000 sq ft, on floors 9 to 16.'],
           ['/retail', 'Retail shops', 'Three floors of shops along the road.'],
-          ['/price-and-floor-plans', 'Price and floor plans', 'Every size in one table, with plans.'],
+          ['/price-and-floor-plans', 'Price and floor plans', 'Every size in one table, and how to get the plan and price.'],
           ['/location', 'Location', 'What is nearby, with distances.'],
         ]} />
       </Section>

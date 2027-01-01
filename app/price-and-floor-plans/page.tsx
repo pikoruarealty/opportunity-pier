@@ -1,10 +1,10 @@
-import InfoPage, { LinkCards, Plan, Section } from '@/components/InfoPage'
+import InfoPage, { AskPlan, LinkCards, Section } from '@/components/InfoPage'
 import { pageMeta, type Faqs } from '@/lib/metadata'
 
 const meta = {
   name: 'Price and Floor Plans',
   slug: 'price-and-floor-plans',
-  description: 'The Opportunity Pier, Ahmedabad: unit sizes from 1,500 to 16,000 sq ft, floor plans, what is included at handover, and how to get the current price.',
+  description: 'The Opportunity Pier, Ahmedabad: unit sizes from 1,500 to 16,000 sq ft, what is included at handover, and how to get the floor plans and the current price.',
 }
 export const metadata = pageMeta({ ...meta, title: 'The Opportunity Pier Price, Sizes and Floor Plans', absolute: true })
 
@@ -18,6 +18,7 @@ const sizes = [
 
 const faqs: Faqs = [
   ['What is the price of an office at The Opportunity Pier?', 'Prices depend on the floor, size and position of the unit. The sales team shares the current price and availability on enquiry.'],
+  ['How do I get the floor plan?', 'Send an enquiry with the size or the floor you have in mind. The sales team shares the floor plan of the units that fit.'],
   ['What is the smallest unit?', 'Units start from 1,500 sq ft saleable area.'],
   ['How much of the saleable area is built-up area?', 'Half. At The Opportunity Pier the saleable area is twice the built-up area, so 1,500 sq ft saleable is about 750 sq ft built-up.'],
   ['What does the handover include?', 'Finished floors, finished toilets and painted walls are included. Air-conditioning, false ceiling, lights and fixtures are not.'],
@@ -29,7 +30,7 @@ export default function Page() {
     <InfoPage
       {...meta}
       h1={<>The Opportunity Pier:<br />Price, Sizes and Floor Plans</>}
-      lead="Units at The Opportunity Pier start from 1,500 sq ft saleable area and go up to 16,000 sq ft. Prices depend on the floor, size and position, and the sales team shares the current price on enquiry."
+      lead="Units at The Opportunity Pier start from 1,500 sq ft saleable area and go up to 16,000 sq ft. Prices depend on the floor, size and position, and the sales team shares the current price and the floor plan on enquiry."
       ctas={[{ href: '/contact', label: 'Get the Current Price' }, { href: '/offices', label: 'Office Spaces' }]}
       faqTitle="Price and area questions"
       faqs={faqs}
@@ -45,8 +46,7 @@ export default function Page() {
         </div>
       </Section>
       <Section title="Floor plans" alt>
-        <Plan name="plan-office" size={[1036, 275]} alt="6th floor office plan of The Opportunity Pier" caption="Offices: 6th floor plan, typical of floors 5 to 7. River side at the top, road side at the bottom. Indicative layout." />
-        <Plan name="plan-corporate" size={[1031, 287]} alt="9th floor corporate office plan of The Opportunity Pier" caption="Corporate offices: 9th floor plan. River side at the top, road side at the bottom. Indicative layout." />
+        <AskPlan>The sales team shares the floor plan of the units that fit your size. Tell us which floor or size you have in mind, and ask for the plan.</AskPlan>
       </Section>
       <Section title="Before you compare prices">
         <LinkCards items={[
