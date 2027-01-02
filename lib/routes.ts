@@ -4,7 +4,7 @@ export const routes: { path: string; updated: string; priority: number; images?:
   { path: '/offices', updated: '2027-01-01', priority: 0.9, images: ['/img/office-l.webp'] },
   { path: '/corporate-offices', updated: '2027-01-01', priority: 0.9, images: ['/img/corporate-l.webp'] },
   { path: '/price-and-floor-plans', updated: '2027-01-01', priority: 0.9 },
-  { path: '/retail', updated: '2026-12-29', priority: 0.8, images: ['/img/retail-l.webp'] },
+  { path: '/retail', updated: '2027-01-02', priority: 0.8, images: ['/img/retail-l.webp'] },
   { path: '/restaurant-space', updated: '2026-12-29', priority: 0.8, images: ['/img/sunset-l.webp'] },
   { path: '/location', updated: '2027-01-01', priority: 0.8 },
   { path: '/about', updated: '2027-01-01', priority: 0.7 },
@@ -12,5 +12,6 @@ export const routes: { path: string; updated: string; priority: number; images?:
   { path: '/guides/saleable-area-vs-carpet-area', updated: '2026-12-29', priority: 0.6 },
   { path: '/guides/leasehold-vs-freehold-office', updated: '2026-12-29', priority: 0.6 },
   { path: '/guides/office-size-for-your-team', updated: '2026-12-30', priority: 0.6 },
+  { path: '/guides/buying-an-office-in-ahmedabad', updated: '2027-01-02', priority: 0.6 },
   { path: '/privacy', updated: '2026-12-30', priority: 0.2 },
 ]

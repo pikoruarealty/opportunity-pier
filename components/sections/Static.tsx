@@ -151,6 +151,8 @@ export function Footer() {
             <a href="/#faq">Questions</a>
             <a href="/guides/saleable-area-vs-carpet-area">Saleable or carpet area?</a>
             <a href="/guides/leasehold-vs-freehold-office">Leasehold or freehold?</a>
+            <a href="/guides/office-size-for-your-team">How much office space?</a>
+            <a href="/guides/buying-an-office-in-ahmedabad">Buying an office?</a>
             {site.phone && <a href={`tel:${site.phone}`}>{site.phone}</a>}
             {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
           </div>
