@@ -22,7 +22,7 @@ All sizes are saleable area, which here is twice the built-up area. Details are 
 - [Home](https://www.oppier.in): the project, amenities, gallery and questions
 - [Offices](https://www.oppier.in/offices)
 - [Corporate offices](https://www.oppier.in/corporate-offices)
-- [Retail](https://www.oppier.in/retail)
+- [Retail](https://www.oppier.in/retail): shop sizes, and the ground floor compared with the upper floors
 - [Restaurant space](https://www.oppier.in/restaurant-space)
 - [Price, sizes and floor plans](https://www.oppier.in/price-and-floor-plans)
 - [Location](https://www.oppier.in/location)
@@ -35,3 +35,4 @@ All sizes are saleable area, which here is twice the built-up area. Details are 
 - [Saleable area vs carpet area](https://www.oppier.in/guides/saleable-area-vs-carpet-area)
 - [Leasehold vs freehold office](https://www.oppier.in/guides/leasehold-vs-freehold-office)
 - [How much office space a team needs](https://www.oppier.in/guides/office-size-for-your-team): 10 to 50 people, converted to saleable area
+- [Buying an office in Ahmedabad](https://www.oppier.in/guides/buying-an-office-in-ahmedabad): a checklist for buyers, with the questions to ask every seller and the answers for The Opportunity Pier

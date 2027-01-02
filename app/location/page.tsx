@@ -25,7 +25,7 @@ const arriving = [
 ] as const
 
 const faqs: Faqs = [
-  ['Where is The Opportunity Pier?', 'On the Sabarmati Riverfront in central Ahmedabad, Gujarat. The sales team shares the exact site directions when you arrange a visit.'],
+  ['Where is The Opportunity Pier?', 'On the Sabarmati Riverfront in central Ahmedabad, Gujarat. The sales team shares the exact site directions when you schedule a visit.'],
   ['Which metro station is nearest?', 'The Old High Court Metro interchange is about 1.1 km away.'],
   ['Is it close to Ashram Road?', 'Yes. Ashram Road’s offices and hotels are close by, and the Reserve Bank of India is about 800 metres (2,625 ft) from the building.'],
   ['Is there parking for staff and visitors?', 'Yes. There are 410 car parks and 250 two-wheeler spaces across four basements, with visitor parking and a drop-off.'],

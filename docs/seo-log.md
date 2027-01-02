@@ -4,6 +4,42 @@ Every SEO change, with the period to compare against and a day to check what it 
 
 The website went live in the last week of December 2026, and Google Analytics was added on 30 December 2026, so the first entries have little or nothing to compare against.
 
+### 2027-01-02: Ground floor or upper floor, price, plan and visits on the retail page
+- **Pages:** /retail
+- **Change:** A table that compares the ground floor with the 1st and 2nd floors, a section on how to get the floor plan and price, and questions on cost, visits, parking and which floor to choose. The title now names Ahmedabad.
+- **Why:** Aimed directly at enquiries. Google has the page in its index but has not shown it for any search yet, and it did not say how to get a price, a plan or a visit. The listing pages we compared give size and price, but do not help a retailer choose a floor.
+- **Metric to watch:** Whether /retail appears for searches about shops and showrooms on the riverfront, and enquiries by people who arrive there.
+- **Baseline:** 3 to 30 December 2026. The page was not shown yet.
+- **Check on:** 2027-02-02
+- **Result:**
+
+### 2027-01-02: New guide on buying an office in Ahmedabad
+- **Pages:** /guides/buying-an-office-in-ahmedabad, linked from /retail and from the foot of every page
+- **Change:** Five steps before you pay, eight questions for every seller with the answers for this project, the rules on registration and first payment with a link to the Act, and buying compared with leasing.
+- **Why:** No page answered this question, and none said how to check a RERA registration. The checklists we read stay general and do not link to an official source.
+- **Metric to watch:** Whether the page is indexed, the searches it appears for, and enquiries by people who arrive there.
+- **Baseline:** No data yet.
+- **Check on:** 2027-02-02
+- **Result:**
+
+### 2027-01-02: Every guide linked from the foot of the page
+- **Pages:** all (the footer in components/sections/Static.tsx)
+- **Change:** The footer now also links to the guide on office sizes and to the new guide on buying an office.
+- **Why:** Google has not indexed any guide yet, and did not know the one on office sizes, which only /offices linked to.
+- **Metric to watch:** All four guides indexed.
+- **Baseline:** 2 January 2027: no guide indexed.
+- **Check on:** 2027-02-02
+- **Result:**
+
+### 2027-01-02: Repair: "schedule a visit" on the location page
+- **Pages:** /location
+- **Change:** One answer still said "arrange a visit". It now says "schedule a visit".
+- **Why:** The owner decided on this wording on 30 December 2026.
+- **Metric to watch:** None, a wording repair. The entry of 30 December stays the one to measure.
+- **Baseline:** Not needed.
+- **Check on:** 2027-02-02
+- **Result:**
+
 ### 2027-01-01: "Oppier" moved from the About page to the home page
 - **Pages:** /, /about
 - **Change:** The home page title and its first question now say "Oppier". The About title, description, first lines and questions no longer do, and About links to the home page under that name.
